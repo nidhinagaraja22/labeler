@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# uploaded images and the SQLite database
+backend/data/
+
+# model weights are downloaded, not versioned
+*.pt
+
+node_modules/
+frontend/dist/
+
+.DS_Store
+.env
