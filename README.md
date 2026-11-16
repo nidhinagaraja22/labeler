@@ -2,8 +2,8 @@
 
 AI-assisted image annotation tool. FastAPI backend, React frontend, SQLite storage.
 
-Status: backend API for projects, labels, images and annotations is written.
-Model assistance, export, the frontend and the evaluation are not built yet.
+Status: the backend API works, including detector pre-labelling and
+click-to-segment. Export, the frontend and the evaluation are not built yet.
 
 ## Run the backend
 
@@ -12,6 +12,11 @@ cd backend
 python3 -m venv --system-site-packages .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+
+mkdir -p weights
+curl -L -o weights/yolo11n.pt https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt
+curl -L -o weights/mobile_sam.pt https://github.com/ultralytics/assets/releases/download/v8.3.0/mobile_sam.pt
+
 python -m uvicorn app.main:app --reload --port 8000
 ```
 

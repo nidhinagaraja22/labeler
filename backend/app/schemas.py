@@ -32,6 +32,7 @@ class ProjectOut(ORM):
     id: int
     name: str
     created_at: datetime
+    detector: str
     labels: list[LabelOut]
     image_count: int = 0
     done_count: int = 0
@@ -89,3 +90,30 @@ class AnnotationOut(ORM):
     source: Source
     score: float | None
     edited: bool
+
+
+class DetectIn(BaseModel):
+    conf: float = Field(default=0.25, ge=0.01, le=0.99)
+
+
+class DetectOut(BaseModel):
+    annotations: list[AnnotationOut]
+    skipped: dict[str, int]  # detected class -> count, for classes the project has no label for
+
+
+class SegmentIn(BaseModel):
+    points: list[Point] = Field(min_length=1)
+    labels: list[Literal[0, 1]]  # 1 = on the object, 0 = background
+
+    @model_validator(mode="after")
+    def _match(self):
+        if len(self.points) != len(self.labels):
+            raise ValueError("points and labels must have the same length")
+        if 1 not in self.labels:
+            raise ValueError("at least one point must be on the object")
+        return self
+
+
+class SegmentOut(BaseModel):
+    points: list[Point]
+    score: float

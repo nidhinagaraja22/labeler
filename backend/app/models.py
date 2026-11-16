@@ -26,6 +26,8 @@ class Project(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(120), unique=True)
+    # weights file used for pre-labelling; a fine-tuned model replaces the stock one here
+    detector: Mapped[str] = mapped_column(String(120), default="yolo11n.pt")
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
 
     # passive_deletes: children are removed by the database's ON DELETE CASCADE,
