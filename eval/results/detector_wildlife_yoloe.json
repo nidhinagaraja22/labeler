@@ -1,0 +1,21 @@
+{
+  "mAP50-95": 0.4203,
+  "mAP50": 0.5215,
+  "per_class_AP50": {
+    "buffalo": 0.4226,
+    "elephant": 0.5975,
+    "rhino": 0.1054,
+    "zebra": 0.9604
+  },
+  "prelabel": {
+    "conf": 0.25,
+    "objects": 375,
+    "accept": 239,
+    "adjust": 16,
+    "delete": 126,
+    "draw": 120,
+    "actions_per_object": 0.699
+  },
+  "images": 227,
+  "weights": "yoloe-26s-seg.pt"
+}

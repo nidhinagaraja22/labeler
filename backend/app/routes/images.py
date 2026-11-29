@@ -1,7 +1,8 @@
+import io
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from PIL import Image as PILImage
 from PIL import ImageOps, UnidentifiedImageError
 from sqlalchemy import func, select
@@ -12,6 +13,8 @@ from ..models import Annotation, Image, Project
 from ..schemas import ImageOut, ImagePatch, UploadResult
 
 router = APIRouter(prefix="/api", tags=["images"])
+
+THUMB_SIZE = 320
 
 
 def _save(upload: UploadFile) -> tuple[str, int, int]:
@@ -44,7 +47,8 @@ def upload_images(project_id: int, files: list[UploadFile], db: Session = Depend
     for upload in files:
         try:
             stored_as, w, h = _save(upload)
-        except (UnidentifiedImageError, OSError):
+        except (UnidentifiedImageError, PILImage.DecompressionBombError, OSError):
+            # not an image, a damaged one, or one too large to decode safely
             rejected.append(upload.filename or "unnamed file")
             continue
         image = Image(
@@ -78,13 +82,30 @@ def list_images(project_id: int, db: Session = Depends(get_db)):
     return out
 
 
-@router.get("/images/{image_id}/file")
-def image_file(image_id: int, db: Session = Depends(get_db)):
-    image = get_or_404(db, Image, image_id)
-    path = IMAGE_DIR / image.stored_as
+def _path(db: Session, image_id: int):
+    path = IMAGE_DIR / get_or_404(db, Image, image_id).stored_as
     if not path.exists():
         raise HTTPException(404, "image file is missing from disk")
-    return FileResponse(path, headers={"Cache-Control": "private, max-age=86400"})
+    return path
+
+
+# a stored file never changes, so the browser may keep it
+CACHE = {"Cache-Control": "private, max-age=86400"}
+
+
+@router.get("/images/{image_id}/file")
+def image_file(image_id: int, db: Session = Depends(get_db)):
+    return FileResponse(_path(db, image_id), headers=CACHE)
+
+
+@router.get("/images/{image_id}/thumb")
+def image_thumb(image_id: int, db: Session = Depends(get_db)):
+    """Small JPEG for the image grid, so it doesn't pull every full-size photo."""
+    with PILImage.open(_path(db, image_id)) as img:
+        img.thumbnail((THUMB_SIZE, THUMB_SIZE))
+        buf = io.BytesIO()
+        img.convert("RGB").save(buf, "JPEG", quality=80)
+    return Response(buf.getvalue(), media_type="image/jpeg", headers=CACHE)
 
 
 @router.patch("/images/{image_id}", response_model=ImageOut)

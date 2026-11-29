@@ -28,6 +28,9 @@ class Project(Base):
     name: Mapped[str] = mapped_column(String(120), unique=True)
     # weights file used for pre-labelling; a fine-tuned model replaces the stock one here
     detector: Mapped[str] = mapped_column(String(120), default="yolo11n.pt")
+    # False turns the AI tools off for this project, which gives the
+    # manual-only baseline that assisted labelling is compared against
+    assist: Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
 
     # passive_deletes: children are removed by the database's ON DELETE CASCADE,
@@ -68,6 +71,10 @@ class Image(Base):
     width: Mapped[int]
     height: Mapped[int]
     done: Mapped[bool] = mapped_column(default=False)
+    # AI suggestions the user deleted. Once deleted the annotation row is gone,
+    # so without these counters a rejected suggestion would leave no trace.
+    rejected_detector: Mapped[int] = mapped_column(default=0)
+    rejected_sam: Mapped[int] = mapped_column(default=0)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
 
     project: Mapped[Project] = relationship(back_populates="images")
@@ -96,3 +103,17 @@ class Annotation(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
 
     image: Mapped[Image] = relationship(back_populates="annotations")
+
+
+class WorkSession(Base):
+    """Effort spent during one visit to an image in the editor."""
+
+    __tablename__ = "work_sessions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    image_id: Mapped[int] = mapped_column(ForeignKey("images.id", ondelete="CASCADE"))
+    active_ms: Mapped[int]  # time with input, idle gaps left out (measured in the browser)
+    clicks: Mapped[int]
+    keys: Mapped[int]
+    assist: Mapped[bool]  # whether the project had AI tools on at the time
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)

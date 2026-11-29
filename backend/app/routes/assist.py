@@ -17,6 +17,9 @@ SAME_OBJECT_IOU = 0.6
 
 
 def _path(image: Image):
+    # enforced here as well as in the UI, so a manual-only project stays manual
+    if not image.project.assist:
+        raise HTTPException(403, "AI assistance is switched off for this project")
     path = IMAGE_DIR / image.stored_as
     if not path.exists():
         raise HTTPException(404, "image file is missing from disk")
@@ -57,7 +60,8 @@ def detect(image_id: int, body: DetectIn, db: Session = Depends(get_db)):
     """
     image = get_or_404(db, Image, image_id)
     project = image.project
-    found = _run(vision.detect, _path(image), project.detector, body.conf)
+    labels = [label.name for label in project.labels]
+    found = _run(vision.detect, _path(image), project.detector, body.conf, labels)
 
     by_name = {label.name.lower(): label.id for label in project.labels}
     db.execute(
@@ -69,7 +73,10 @@ def detect(image_id: int, body: DetectIn, db: Session = Depends(get_db)):
     )
     # what survived the delete: manual work and corrected suggestions
     kept = db.scalars(select(Annotation).where(Annotation.image_id == image.id)).all()
-    taken = [(a.label_id, _bbox(a.points)) for a in kept]
+    # A corrected suggestion blocks any new detection at its place, whatever
+    # the class: if the user changed "dog" to "cat", the model still says
+    # "dog" there and must not add it back. Other shapes block only their own label.
+    taken = [(None if a.source == "detector" else a.label_id, _bbox(a.points)) for a in kept]
 
     saved, skipped = [], Counter()
     for det in found:
@@ -78,7 +85,10 @@ def detect(image_id: int, body: DetectIn, db: Session = Depends(get_db)):
             skipped[det["name"]] += 1
             continue
         # the object is already annotated, don't put a second box on it
-        if any(lid == label_id and _iou(det["box"], box) > SAME_OBJECT_IOU for lid, box in taken):
+        if any(
+            lid in (None, label_id) and _iou(det["box"], box) > SAME_OBJECT_IOU
+            for lid, box in taken
+        ):
             continue
         x1, y1, x2, y2 = (round(v, 2) for v in det["box"])
         ann = Annotation(
@@ -103,11 +113,11 @@ def prepare(image_id: int, db: Session = Depends(get_db)):
 
 @router.post("/images/{image_id}/segment", response_model=SegmentOut)
 def segment(image_id: int, body: SegmentIn, db: Session = Depends(get_db)):
-    """Turn clicks into a polygon. Nothing is saved; the client keeps refining
-    with more clicks and stores the final shape as a normal annotation."""
+    """Turn clicks, a rough box, or both into a polygon. Nothing is saved; the
+    client keeps refining and stores the final shape as a normal annotation."""
     image = get_or_404(db, Image, image_id)
-    out = _run(vision.segment, _path(image), body.points, body.labels)
+    out = _run(vision.segment, _path(image), body.points, body.labels, body.box)
     polygon = vision.mask_to_polygon(out[0]) if out else None
     if polygon is None:
-        raise HTTPException(422, "no object found at those points")
+        raise HTTPException(422, "no object found there")
     return SegmentOut(points=polygon, score=round(out[1], 4))

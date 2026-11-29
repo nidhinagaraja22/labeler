@@ -22,6 +22,13 @@ def _fit(kind: str, points, image: Image) -> list[list[float]]:
     return [[round(x, 2), round(y, 2)] for x, y in pts]
 
 
+def _count_rejection(source: str, image: Image, step: int):
+    if source == "detector":
+        image.rejected_detector = max(0, image.rejected_detector + step)
+    elif source == "sam":
+        image.rejected_sam = max(0, image.rejected_sam + step)
+
+
 def _label_for(db: Session, label_id: int, image: Image) -> Label:
     label = get_or_404(db, Label, label_id)
     if label.project_id != image.project_id:
@@ -45,7 +52,10 @@ def create_annotation(image_id: int, body: AnnotationIn, db: Session = Depends(g
         points=_fit(body.kind, body.points, image),
         source=body.source,
         score=body.score,
+        edited=body.edited and body.source != "manual",
     )
+    if body.undo_reject:
+        _count_rejection(ann.source, image, -1)
     db.add(ann)
     db.commit()
     return ann
@@ -54,9 +64,13 @@ def create_annotation(image_id: int, body: AnnotationIn, db: Session = Depends(g
 @router.patch("/annotations/{annotation_id}", response_model=AnnotationOut)
 def update_annotation(annotation_id: int, body: AnnotationPatch, db: Session = Depends(get_db)):
     ann = get_or_404(db, Annotation, annotation_id)
-    if body.label_id is not None:
+    ai_made = ann.source != "manual"
+    if body.label_id is not None and body.label_id != ann.label_id:
         _label_for(db, body.label_id, ann.image)
         ann.label_id = body.label_id
+        # the model got the class wrong: that is a correction, same as fixing the shape
+        if ai_made:
+            ann.edited = True
     if body.points is not None:
         try:
             check_shape(ann.kind, body.points)
@@ -65,13 +79,18 @@ def update_annotation(annotation_id: int, body: AnnotationPatch, db: Session = D
         points = _fit(ann.kind, body.points, ann.image)
         if points != ann.points:
             ann.points = points
-            if ann.source != "manual":
+            if ai_made:
                 ann.edited = True
+    if body.edited is not None:
+        ann.edited = body.edited and ai_made
     db.commit()
     return ann
 
 
 @router.delete("/annotations/{annotation_id}", status_code=204)
 def delete_annotation(annotation_id: int, db: Session = Depends(get_db)):
-    db.delete(get_or_404(db, Annotation, annotation_id))
+    ann = get_or_404(db, Annotation, annotation_id)
+    # a deleted AI suggestion is a rejected one; count it before the row disappears
+    _count_rejection(ann.source, ann.image, +1)
+    db.delete(ann)
     db.commit()

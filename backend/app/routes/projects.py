@@ -3,9 +3,10 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from .. import vision
 from ..db import IMAGE_DIR, get_db, get_or_404
 from ..models import Image, Label, Project
-from ..schemas import LabelIn, LabelOut, ProjectIn, ProjectOut
+from ..schemas import LabelIn, LabelOut, ProjectIn, ProjectOut, ProjectPatch
 
 router = APIRouter(prefix="/api", tags=["projects"])
 
@@ -35,7 +36,7 @@ def list_projects(db: Session = Depends(get_db)):
 
 @router.post("/projects", response_model=ProjectOut, status_code=201)
 def create_project(body: ProjectIn, db: Session = Depends(get_db)):
-    project = Project(name=body.name.strip())
+    project = Project(name=body.name.strip(), assist=body.assist, detector=vision.default_detector())
     names = list(dict.fromkeys(n.strip() for n in body.labels if n.strip()))
     for i, name in enumerate(names):
         project.labels.append(Label(name=name, color=PALETTE[i % len(PALETTE)]))
@@ -50,6 +51,24 @@ def create_project(body: ProjectIn, db: Session = Depends(get_db)):
 @router.get("/projects/{project_id}", response_model=ProjectOut)
 def get_project(project_id: int, db: Session = Depends(get_db)):
     return _with_counts(db, get_or_404(db, Project, project_id))
+
+
+@router.patch("/projects/{project_id}", response_model=ProjectOut)
+def update_project(project_id: int, body: ProjectPatch, db: Session = Depends(get_db)):
+    project = get_or_404(db, Project, project_id)
+    if body.assist is not None:
+        project.assist = body.assist
+    if body.detector is not None:
+        if body.detector not in vision.detectors():
+            raise HTTPException(422, f"no detector weights named {body.detector}")
+        project.detector = body.detector
+    db.commit()
+    return _with_counts(db, project)
+
+
+@router.get("/detectors", response_model=list[str])
+def list_detectors():
+    return vision.detectors()
 
 
 @router.delete("/projects/{project_id}", status_code=204)

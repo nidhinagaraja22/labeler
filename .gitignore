@@ -8,6 +8,11 @@ backend/data/
 
 # model weights are downloaded, not versioned
 *.pt
+backend/weights/*.ts
+
+# downloaded datasets and training runs; eval/results/ is kept
+eval/data/
+eval/runs/
 
 node_modules/
 frontend/dist/

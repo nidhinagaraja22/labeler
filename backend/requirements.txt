@@ -1,6 +1,9 @@
 fastapi>=0.115
 uvicorn[standard]>=0.30
 sqlalchemy>=2.0
-pillow>=10.0
+pillow>=10.1
 python-multipart>=0.0.9
-ultralytics>=8.3
+ultralytics==8.4.215
+# text tokenizer YOLOE needs; Ultralytics' own fork, pinned to one commit.
+# Installed from an archive so no git is needed (in Docker, for example).
+clip @ https://github.com/ultralytics/CLIP/archive/7ffa84b3bfa40c42ecc1c77147a855e69cb2dd40.zip

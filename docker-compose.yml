@@ -1,0 +1,13 @@
+services:
+  labeler:
+    build: .
+    ports:
+      # bound to this machine only: the app has no login, so it should not be
+      # reachable from other computers on the network
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # uploaded images and the database survive container restarts
+      - labeler-data:/data
+
+volumes:
+  labeler-data:
