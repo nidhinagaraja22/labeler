@@ -17,9 +17,9 @@ import matplotlib.pyplot as plt
 
 from common import RESULTS, ROOT
 
-# Two colours that stay distinguishable under the common forms of colour
+# Colours checked to stay distinguishable under the common forms of colour
 # blindness. Each series is also labelled, so colour is never the only cue.
-BLUE, ORANGE = "#2a78d6", "#eb6834"
+BLUE, ORANGE, AQUA = "#2a78d6", "#eb6834", "#1baf7a"
 INK, MUTED, GRID, SURFACE = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
 
 plt.rcParams.update(
@@ -70,30 +70,38 @@ def line(ax, x, y, color, label, below=False):
     ax.margins(x=0.08)
 
 
-def finetune_curve(data):
+def reference(ax, value, text):
+    """A dashed horizontal line with a note, for a value that isn't on the x axis."""
+    ax.axhline(value, color=MUTED, linewidth=1, linestyle=(0, (4, 3)))
+    ax.annotate(text, (0, value), textcoords="offset points", xytext=(0, 5), color=MUTED, fontsize=9)
+
+
+def finetune_curve(data, key):
     runs = data["runs"]
     sizes = [r["train_images"] for r in runs]
     positions = range(len(sizes))  # evenly spaced: the sizes double, the axis shouldn't squash the small ones
+    ticks = ["stock" if n == 0 else str(n) for n in sizes]
+    zero_shot = load(f"detector_{key}_yoloe.json")  # the open-vocabulary detector, untrained
 
     fig, ax = plt.subplots(figsize=(6.4, 4))
     line(ax, positions, [r["mAP50"] for r in runs], BLUE, "mAP@0.5")
     line(ax, positions, [r["mAP50-95"] for r in runs], ORANGE, "mAP@0.5:0.95", below=True)
-    ax.set_xticks(positions, ["stock" if n == 0 else str(n) for n in sizes])
+    if zero_shot:
+        reference(ax, zero_shot["mAP50"], f"open-vocabulary detector, no training: mAP@0.5 {zero_shot['mAP50']:.2f}")
+    ax.set_xticks(positions, ticks)
     ax.set_xlabel("labelled training images")
     ax.set_ylim(0, 1.05)
     ax.legend(loc="lower right")
-    finish(fig, ax, "Detector accuracy on the wildlife test set", "finetune_curve.png")
+    finish(fig, ax, f"Detector accuracy on held-out {key} images", f"finetune_{key}_curve.png")
 
     fig, ax = plt.subplots(figsize=(6.4, 4))
     line(ax, positions, [r["prelabel"]["actions_per_object"] for r in runs], BLUE, "with pre-labels")
-    ax.axhline(1, color=MUTED, linewidth=1, linestyle=(0, (4, 3)))
-    ax.annotate("labelling by hand = 1 action per object", (0, 1), textcoords="offset points",
-                xytext=(0, 5), color=MUTED, fontsize=9)
-    ax.set_xticks(positions, ["stock" if n == 0 else str(n) for n in sizes])
+    reference(ax, 1, "labelling by hand = 1 action per object")
+    ax.set_xticks(positions, ticks)
     ax.set_xlabel("labelled training images")
     ax.set_ylabel("corrections per object (simulated)")
     ax.set_ylim(0, None)
-    finish(fig, ax, "Estimated effort left after pre-labelling", "finetune_effort.png")
+    finish(fig, ax, f"Estimated effort left after pre-labelling ({key})", f"finetune_{key}_effort.png")
 
     # per class, before and after
     first, last = runs[0], runs[-1]
@@ -111,7 +119,60 @@ def finetune_curve(data):
     ax.set_ylabel("AP@0.5")
     ax.set_ylim(0, 1.12)
     ax.legend(loc="upper center", ncols=2, bbox_to_anchor=(0.5, -0.1))
-    finish(fig, ax, "Per-class accuracy before and after fine-tuning", "finetune_per_class.png")
+    finish(fig, ax, f"Per-class accuracy before and after fine-tuning ({key})", f"finetune_{key}_per_class.png")
+
+
+def grouped_bars(ax, groups, series, fmt="%.2f"):
+    """series: (label, values, colour). A missing value (None) leaves a gap."""
+    width = 0.8 / len(series)
+    for k, (label, values, color) in enumerate(series):
+        offset = (k - (len(series) - 1) / 2) * width
+        xs = [i + offset for i, v in enumerate(values) if v is not None]
+        vs = [v for v in values if v is not None]
+        # a hair narrower than the slot leaves a thin gap between neighbouring bars
+        bars = ax.bar(xs, vs, width * 0.92, color=color, label=label)
+        ax.bar_label(bars, fmt=fmt, padding=2, color=INK, fontsize=8)
+    ax.set_xticks(range(len(groups)), groups)
+
+
+def domains(rows):
+    groups = [row["short"] for row in rows]
+
+    fig, ax = plt.subplots(figsize=(7.6, 4.2))
+    grouped_bars(ax, groups, [
+        ("fixed classes (YOLO11n)", [row["stock"]["mAP50"] for row in rows], BLUE),
+        ("label names only (YOLOE)", [row["yoloe"]["mAP50"] for row in rows], ORANGE),
+    ])
+    ax.set_ylabel("mAP@0.5")
+    ax.set_ylim(0, 1.12)
+    ax.legend(loc="upper right")
+    finish(fig, ax, "Detection with no training, per image domain", "domains_detection.png")
+
+    fig, ax = plt.subplots(figsize=(7.6, 4.2))
+    grouped_bars(ax, groups, [
+        ("default threshold 0.25", [row["yoloe"]["actions_per_object"] for row in rows], BLUE),
+        ("best threshold (optimistic)", [row["yoloe"]["actions_per_object_best_conf"] for row in rows], ORANGE),
+    ])
+    # with bars reaching the line, the note goes in the legend rather than on the plot
+    ax.axhline(1, color=MUTED, linewidth=1, linestyle=(0, (4, 3)), label="by hand: 1 action per object")
+    ax.set_ylabel("corrections per object (simulated)")
+    ax.set_ylim(0, max(1.3, max(row["yoloe"]["actions_per_object"] for row in rows) * 1.15))
+    ax.legend(loc="upper center", ncols=3, bbox_to_anchor=(0.5, -0.12))
+    finish(fig, ax, "Effort left after open-vocabulary pre-labels", "domains_effort.png")
+
+    masked = [row for row in rows if row.get("sam")]
+    if masked:
+        fig, ax = plt.subplots(figsize=(6.4, 4))
+        grouped_bars(ax, [row["short"] for row in masked], [
+            ("1 click", [row["sam"]["polygon_iou_by_click"][0] for row in masked], BLUE),
+            (f"{len(masked[0]['sam']['polygon_iou_by_click'])} clicks",
+             [row["sam"]["polygon_iou_by_click"][-1] for row in masked], ORANGE),
+            ("box", [row["sam"]["box_polygon_iou"] for row in masked], AQUA),
+        ])
+        ax.set_ylabel("mean IoU of the stored polygon")
+        ax.set_ylim(0, 1.12)
+        ax.legend(loc="upper center", ncols=3, bbox_to_anchor=(0.5, -0.12))
+        finish(fig, ax, "Click-to-segment quality, per image domain", "domains_sam.png")
 
 
 def sam_clicks(data):
@@ -131,7 +192,8 @@ def sam_clicks(data):
     ax.set_xlabel("clicks on the object")
     ax.set_ylim(0, 1.05)
     ax.legend(loc="lower right")
-    finish(fig, ax, f"Click-to-segment quality ({data['instances']} COCO objects)", "sam_clicks.png")
+    key = data.get("dataset", "coco")
+    finish(fig, ax, f"Click-to-segment quality ({data['instances']} {key} objects)", f"sam_clicks_{key}.png")
 
 
 def effort(data):
@@ -158,7 +220,11 @@ def effort(data):
 
 
 if __name__ == "__main__":
-    for name, draw in (("finetune.json", finetune_curve), ("sam_clicks.json", sam_clicks), ("effort.json", effort)):
+    for path in sorted(RESULTS.glob("finetune_*.json")):
+        finetune_curve(json.loads(path.read_text()), path.stem.removeprefix("finetune_"))
+    for path in sorted(RESULTS.glob("sam_clicks_*.json")):
+        sam_clicks(json.loads(path.read_text()))
+    for name, draw in (("domains.json", domains), ("effort.json", effort)):
         data = load(name)
         if data is None:
             print(f"no {name} yet, skipping")

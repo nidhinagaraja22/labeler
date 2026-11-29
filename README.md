@@ -89,16 +89,31 @@ use the backend's Python environment plus two more packages:
 backend/.venv/bin/pip install -r eval/requirements.txt
 ```
 
+The app is meant for any kind of image, so the models are scored on six
+unrelated domains rather than one dataset (`eval/datasets.py`):
+
+| Domain | Dataset | Classes | Labels |
+|---|---|---|---|
+| Street scenes, everyday objects | COCO val2017, 500 random images | 80 | polygons |
+| Animals | African Wildlife | buffalo, elephant, rhino, zebra | boxes |
+| Medical scans | Brain tumour MRI | tumor | boxes |
+| Documents | Signature | signature | boxes |
+| Products, packaging | Package segmentation | package | polygons |
+| Infrastructure inspection | Crack segmentation | crack | polygons |
+
 | Step | Command | Output in `eval/results/` |
 |---|---|---|
-| Data | `python eval/get_data.py coco --images 500`, then `python eval/get_data.py wildlife` | (downloads into `eval/data/`) |
-| Detectors on COCO | `python eval/detector.py coco`, and the same with `--weights backend/weights/yoloe-26s-seg.pt --tag yoloe` | `detector_coco_stock.json`, `detector_coco_yoloe.json` |
-| Open vocabulary on new classes | `python eval/detector.py wildlife --weights backend/weights/yoloe-26s-seg.pt --tag yoloe` | `detector_wildlife_yoloe.json` |
-| Click-to-segment | `python eval/sam_clicks.py --instances 500` | `sam_clicks.json` |
-| Fine-tuning curve | `python eval/finetune.py --sizes 25 50 100 200 400 --epochs 50` | `finetune.json`, `backend/weights/wildlife.pt` |
+| Data | `python eval/get_data.py coco --images 500`, then `python eval/get_data.py wildlife brain-tumor signature package-seg crack-seg` | (downloads into `eval/data/`) |
+| Every domain, no training | `python eval/domains.py` | `domains.json`, plus `detector_<dataset>_<stock/yoloe>.json` and `sam_clicks_<dataset>.json` |
+| Fine-tuning curve | `python eval/finetune.py brain-tumor --sizes 25 100 400 800 --epochs 50`, and `python eval/finetune.py wildlife --sizes 25 50 100 200 400 --epochs 50` | `finetune_<dataset>.json`, `backend/weights/<dataset>.pt` |
 | Figures | `python eval/plot.py` | `*.png` |
 
+`detector.py` and `sam_clicks.py` also run on their own for a single
+dataset. Add `--images 20` (and `--instances 10`) to `domains.py` for a quick
+check of the whole pipeline.
+
 Each scoring run saves its worst cases as pictures in `eval/results/failures/`.
+They show dataset images, so they stay out of the repository.
 
 Fine-tuning needs a GPU to finish in reasonable time. `eval/colab.ipynb` runs
 everything above on Google Colab and downloads the results.
@@ -107,13 +122,23 @@ What is measured:
 
 - **Detector.** COCO mAP computed with pycocotools, and a simulation of what a
   user would have to do with the pre-labels: accept, adjust, delete or draw.
-- **Segmenter.** IoU against COCO masks after 1, 2 and 3 simulated clicks, and
-  for a box drawn around the object, measured on the simplified polygon the
-  app stores.
-- **Generalising to new classes, two ways.** On a wildlife set with two
-  classes COCO doesn't have (buffalo, rhino): the open-vocabulary detector
-  given only the class names, with no training; and the fixed-class detector
-  fine-tuned on 25 to 400 labelled images. Always the same held-out test split.
+  The simulation is repeated over confidence thresholds from 0.05 to 0.5,
+  because the user can move the threshold. The best of those is chosen with
+  the test labels, so it is reported as an optimistic number next to the
+  default 0.25.
+- **New classes and new image types, with no training.** Per domain, the
+  fixed-class detector (which can only help where the classes happen to be
+  COCO's) against the open-vocabulary detector given nothing but the class
+  names, as a user would type them into a project.
+- **Segmenter.** IoU against the ground-truth outline after 1, 2 and 3
+  simulated clicks, and for a box drawn around the object, measured on the
+  simplified polygon the app stores. On every domain with polygon labels; the
+  segmenter ignores class names entirely.
+- **Fine-tuning.** The fixed-class detector trained on growing numbers of
+  labelled images from a domain it doesn't know (brain-tumour scans, and
+  wildlife), scored on the same held-out images each time. Brain-tumour has
+  no separate test split, so its official val split is scored and a tenth of
+  the training images is held out for choosing the best epoch instead.
 
 Result already in `eval/results/` (wildlife test split, 227 images, AP at IoU 0.5):
 
@@ -127,10 +152,10 @@ training, but is weaker than a trained model on the classes that model knows,
 and rhino stays poor. Both at confidence 0.25, which gave the fewest
 corrections for both detectors among 0.10 to 0.40.
 
-To use the fine-tuned detector in the app, keep `wildlife.pt` in
-`backend/weights/` and choose it under "Detector" on the project page. The
-project's labels must be named like the model's classes (buffalo, elephant,
-rhino, zebra).
+To use a fine-tuned detector in the app, keep its `.pt` file (for example
+`wildlife.pt` or `brain-tumor.pt`) in `backend/weights/` and choose it under
+"Detector" on the project page. The project's labels must be named like the
+model's classes (buffalo, elephant, rhino, zebra; or tumor).
 
 ## Development
 
@@ -230,8 +255,20 @@ Models and data:
 - COCO. Lin, T.-Y. et al. (2014). *Microsoft COCO: Common Objects in Context*.
   ECCV 2014. Used for evaluation only.
 - African Wildlife dataset. Ferreira, B. (Kaggle), adapted by Ultralytics.
-  https://docs.ultralytics.com/datasets/detect/african-wildlife/ Used for
-  fine-tuning experiments only. Its images are not included in this repository.
+  https://docs.ultralytics.com/datasets/detect/african-wildlife/ No licence
+  stated.
+- Brain Tumor Detection dataset (2023) and Signature Detection dataset (2024).
+  Ultralytics, AGPL-3.0.
+  https://docs.ultralytics.com/datasets/detect/brain-tumor/ and
+  https://docs.ultralytics.com/datasets/detect/signature/
+- factory_package dataset (2024), Roboflow Universe,
+  https://universe.roboflow.com/factorypackage/factory_package, and crack
+  dataset (2022), Roboflow Universe,
+  https://universe.roboflow.com/university-bswxt/crack-bphdr. Both as
+  packaged by Ultralytics (package-seg, crack-seg). No licence stated.
+
+All datasets are used for evaluation and fine-tuning experiments only. None of
+their images are included in this repository.
 
 Libraries: FastAPI, SQLAlchemy, Pillow, OpenCV, PyTorch, Ultralytics,
 pycocotools and Matplotlib on the Python side; React, Konva and react-konva,

@@ -1,13 +1,17 @@
 """Download the evaluation data into eval/data/.
 
-    python eval/get_data.py coco --images 300
-    python eval/get_data.py wildlife
+    python eval/get_data.py coco --images 500
+    python eval/get_data.py wildlife brain-tumor signature package-seg crack-seg
+    python eval/get_data.py all
 
-coco      a random sample of COCO val2017 images with their annotations.
-          The detector and segmenter were not trained on val2017.
-wildlife  the African Wildlife detection set (buffalo, elephant, rhino, zebra),
-          used for fine-tuning. Its images carry no licence, so they are used
-          for experiments only and are not redistributed with this project.
+coco         a random sample of COCO val2017 images with their annotations.
+             The detector and segmenter were not trained on val2017.
+the others   small YOLO-format sets, one per image domain (see datasets.py),
+             downloaded from the link in the library's dataset file.
+
+Licences differ. brain-tumor and signature are AGPL-3.0 (Ultralytics). The
+wildlife, package and crack sets state no licence, so they are used for
+experiments only and none of these images are redistributed with this project.
 """
 
 import argparse
@@ -19,10 +23,10 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 from common import DATA
+from datasets import DATASETS, library_config
 
 COCO_ANNOTATIONS = "http://images.cocodataset.org/annotations/annotations_trainval2017.zip"
 COCO_IMAGE = "http://images.cocodataset.org/val2017/{:012d}.jpg"
-WILDLIFE = "https://github.com/ultralytics/assets/releases/download/v0.0.0/african-wildlife.zip"
 
 
 def download(url: str, dest):
@@ -70,32 +74,45 @@ def coco(n_images: int, seed: int):
     print(f"{len(subset['images'])} images, {len(subset['annotations'])} annotations in {out}")
 
 
-def wildlife():
-    out = DATA / "african-wildlife"
+def yolo_set(key: str):
+    out = DATA / DATASETS[key].folder
     if out.exists():
         print(f"{out} already exists")
         return
+    url = library_config(key)["download"]
     DATA.mkdir(exist_ok=True)
-    archive = DATA / "african-wildlife.zip"
-    download(WILDLIFE, archive)
+    archive = DATA / f"{out.name}.zip"
+    staging = DATA / f"{out.name}.unpacking"
+    shutil.rmtree(staging, ignore_errors=True)
+    download(url, archive)
     with zipfile.ZipFile(archive) as zf:
-        zf.extractall(out)
+        zf.extractall(staging)
     archive.unlink()
+
+    # Some archives hold images/ and labels/ at the top, others inside one folder.
+    entries = [p for p in staging.iterdir() if p.name != "__MACOSX"]
+    if not (staging / "images").exists() and len(entries) == 1 and entries[0].is_dir():
+        entries[0].rename(out)
+        shutil.rmtree(staging)
+    else:
+        staging.rename(out)
+
     for split in ("train", "val", "test"):
-        n = len(list((out / "images" / split).glob("*")))
-        print(f"{split}: {n} images")
+        folder = out / "images" / split
+        if folder.exists():
+            print(f"{key} {split}: {len(list(folder.glob('*')))} images")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = parser.add_subparsers(dest="dataset", required=True)
-    p = sub.add_parser("coco")
-    p.add_argument("--images", type=int, default=300)
-    p.add_argument("--seed", type=int, default=0)
-    sub.add_parser("wildlife")
+    parser.add_argument("datasets", nargs="+", choices=[*DATASETS, "all"])
+    parser.add_argument("--images", type=int, default=300, help="COCO images to sample")
+    parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
 
-    if args.dataset == "coco":
-        coco(args.images, args.seed)
-    else:
-        wildlife()
+    keys = list(DATASETS) if "all" in args.datasets else args.datasets
+    for key in keys:
+        if key == "coco":
+            coco(args.images, args.seed)
+        else:
+            yolo_set(key)

@@ -17,8 +17,18 @@ from pycocotools.cocoeval import COCOeval
 from common import box_iou, device
 
 
+def _polygon_area(xs: list[float], ys: list[float]) -> float:
+    n = len(xs)
+    return abs(sum(xs[i] * ys[(i + 1) % n] - xs[(i + 1) % n] * ys[i] for i in range(n))) / 2
+
+
 def yolo_ground_truth(image_paths: list[Path], names: dict[int, str]) -> dict:
-    """Build a COCO-style ground truth from a YOLO dataset (images/ next to labels/)."""
+    """Build a COCO-style ground truth from a YOLO dataset (images/ next to labels/).
+
+    A label line is either a box (class cx cy w h) or a polygon (class x1 y1
+    x2 y2 ...), all relative to the image size. A polygon is kept as a COCO
+    segmentation as well, so the segmenter can be scored against it.
+    """
     images, annotations = [], []
     for image_id, path in enumerate(image_paths, start=1):
         with Image.open(path) as img:
@@ -29,19 +39,24 @@ def yolo_ground_truth(image_paths: list[Path], names: dict[int, str]) -> dict:
         if not label_file.exists():
             continue
         for line in label_file.read_text().splitlines():
-            cls, cx, cy, bw, bh = line.split()[:5]
-            bw, bh = float(bw) * w, float(bh) * h
-            x, y = float(cx) * w - bw / 2, float(cy) * h - bh / 2
-            annotations.append(
-                {
-                    "id": len(annotations) + 1,
-                    "image_id": image_id,
-                    "category_id": int(cls) + 1,
-                    "bbox": [x, y, bw, bh],
-                    "area": bw * bh,
-                    "iscrowd": 0,
-                }
-            )
+            values = line.split()
+            if len(values) < 5:
+                continue
+            cls, coords = int(values[0]), [float(v) for v in values[1:]]
+            ann = {"id": len(annotations) + 1, "image_id": image_id, "category_id": cls + 1, "iscrowd": 0}
+            if len(coords) == 4:
+                cx, cy, bw, bh = coords
+                bw, bh = bw * w, bh * h
+                ann["bbox"] = [cx * w - bw / 2, cy * h - bh / 2, bw, bh]
+                ann["area"] = bw * bh
+            elif len(coords) >= 6 and len(coords) % 2 == 0:
+                xs, ys = [x * w for x in coords[0::2]], [y * h for y in coords[1::2]]
+                ann["bbox"] = [min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)]
+                ann["area"] = _polygon_area(xs, ys)
+                ann["segmentation"] = [[c for point in zip(xs, ys) for c in point]]
+            else:
+                continue  # malformed line
+            annotations.append(ann)
     categories = [{"id": i + 1, "name": name} for i, name in names.items()]
     return {"images": images, "annotations": annotations, "categories": categories}
 
@@ -230,11 +245,20 @@ def save_failures(gt: dict, detections: list[dict], out_dir: Path, conf: float =
     print(f"saved {min(count, len(cases))} failure images to {out_dir}")
 
 
+SWEEP = (0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5)
+
+
 def evaluate(model, gt: dict, failures_dir: Path | None = None, prelabel_conf: float = 0.25) -> dict:
-    """prelabel_conf is the threshold the app uses for this kind of detector."""
+    """prelabel_conf is the app's default threshold.
+
+    The app lets the user move the threshold, so the pre-label outcome is also
+    recorded across a range. Picking the best one afterwards uses the test
+    labels, so it is an optimistic number and is reported as such.
+    """
     detections = predict(model, gt)
     result = mean_ap(gt, detections)
     result["prelabel"] = prelabel_outcomes(gt, detections, conf=prelabel_conf)
+    result["prelabel_sweep"] = [prelabel_outcomes(gt, detections, conf=conf) for conf in SWEEP]
     result["images"] = len(gt["images"])
     if failures_dir is not None:
         save_failures(gt, detections, failures_dir, conf=prelabel_conf)

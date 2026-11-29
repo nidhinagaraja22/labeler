@@ -10,9 +10,11 @@ backend/data/
 *.pt
 backend/weights/*.ts
 
-# downloaded datasets and training runs; eval/results/ is kept
+# downloaded datasets and training runs; eval/results/ is kept, except the
+# failure pictures, which are dataset images and not ours to redistribute
 eval/data/
 eval/runs/
+eval/results/failures/
 
 node_modules/
 frontend/dist/

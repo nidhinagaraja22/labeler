@@ -1,8 +1,13 @@
 """Measure click-to-segment quality by simulating a user's clicks.
 
-    python eval/sam_clicks.py --instances 300 --clicks 3
+    python eval/sam_clicks.py coco --instances 300 --clicks 3
+    python eval/sam_clicks.py crack-seg
 
-For each sampled COCO object the script clicks the way a careful person
+Works on any dataset with polygon labels (see datasets.py). The segmenter
+knows nothing about classes, so this is also the test of how it copes with
+image types it has not seen.
+
+For each sampled object the script clicks the way a careful person
 would, following the usual protocol for interactive segmentation:
 
   click 1    the point deepest inside the object
@@ -20,7 +25,7 @@ than that, so read the box number as an upper bound.
 
 The model is called through backend/app/vision.py, the code the app runs.
 
-Writes eval/results/sam_clicks.json and a folder of the worst cases.
+Writes eval/results/sam_clicks_<dataset>.json and a folder of the worst cases.
 """
 
 import argparse
@@ -31,9 +36,10 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from pycocotools.coco import COCO
+from pycocotools import mask as mask_utils
 
-from common import DATA, RESULTS, save_json
+from common import RESULTS, save_json
+from datasets import DATASETS, ground_truth
 
 from app import vision  # noqa: E402  (common puts backend/ on the import path)
 
@@ -148,33 +154,33 @@ def summarise(records: list[dict], clicks: int) -> dict:
     return {"instances": len(records), "by_click": by_click, "box_prompt": box_prompt}
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--instances", type=int, default=300)
-    parser.add_argument("--clicks", type=int, default=3)
-    parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--worst", type=int, default=12, help="how many failure images to save")
-    args = parser.parse_args()
+def to_mask(ann: dict, height: int, width: int) -> np.ndarray:
+    rles = mask_utils.frPyObjects(ann["segmentation"], height, width)
+    return mask_utils.decode(mask_utils.merge(rles)).astype(bool)
 
-    root = DATA / "coco"
-    coco = COCO(str(root / "subset.json"))
-    names = {c["id"]: c["name"] for c in coco.loadCats(coco.getCatIds())}
 
-    anns = [a for a in coco.loadAnns(coco.getAnnIds(iscrowd=False)) if a["area"] >= MIN_AREA]
-    random.Random(args.seed).shuffle(anns)
+def run(key: str, instances: int = 300, clicks: int = 3, seed: int = 0, worst: int = 12) -> dict:
+    if not DATASETS[key].masks:
+        raise SystemExit(f"{key} has box labels only, so there is no mask to score against")
+    gt = ground_truth(key)
+    images = {image["id"]: image for image in gt["images"]}
+    names = {c["id"]: c["name"] for c in gt["categories"]}
+
+    anns = [a for a in gt["annotations"] if not a["iscrowd"] and "segmentation" in a and a["area"] >= MIN_AREA]
+    random.Random(seed).shuffle(anns)
     # grouped by image, so each image is encoded once and reused for all its objects
-    anns = sorted(anns[: args.instances], key=lambda a: a["image_id"])
+    anns = sorted(anns[:instances], key=lambda a: a["image_id"])
 
     records = []
     for i, ann in enumerate(anns, start=1):
-        image = coco.loadImgs(ann["image_id"])[0]
-        image_path = root / "images" / image["file_name"]
-        truth = coco.annToMask(ann).astype(bool)
+        image = images[ann["image_id"]]
+        image_path = Path(image["file_name"])
+        truth = to_mask(ann, image["height"], image["width"])
         if not truth.any():
             continue
-        record = run_instance(image_path, truth, args.clicks)
+        record = run_instance(image_path, truth, clicks)
         record.update(
-            image=image["file_name"],
+            image=image_path.name,
             category=names[ann["category_id"]],
             size="medium" if ann["area"] < 96 * 96 else "large",
             path=image_path,
@@ -182,35 +188,48 @@ if __name__ == "__main__":
         )
         records.append(record)
         if i % 25 == 0:
-            print(f"{i}/{len(anns)}")
+            print(f"{key}: {i}/{len(anns)}")
 
-    result = summarise(records, args.clicks)
+    result = summarise(records, clicks)
     for size in ("medium", "large"):
         subset = [r for r in records if r["size"] == size]
         if subset:
-            result[size] = summarise(subset, args.clicks)
+            result[size] = summarise(subset, clicks)
     # the first calls include model loading and the image encoder, so use the median
     result["median_ms_per_click"] = round(float(np.median([ms for r in records for ms in r["ms"]])), 1)
     result["device"] = vision.DEVICE
+    result["dataset"] = key
 
-    out_dir = RESULTS / "failures" / "sam_clicks"
+    out_dir = RESULTS / "failures" / f"sam_clicks_{key}"
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob("*.jpg"):
         old.unlink()
-    worst = sorted(records, key=lambda r: r["polygon_iou"][-1])[: args.worst]
-    for rank, r in enumerate(worst, start=1):
-        name = f"{rank:02d}_iou{r['polygon_iou'][-1]:.2f}_{r['category'].replace(' ', '-')}_{Path(r['image']).stem}.jpg"
+    worst_cases = sorted(records, key=lambda r: r["polygon_iou"][-1])[:worst]
+    for rank, r in enumerate(worst_cases, start=1):
+        name = f"{rank:02d}_iou{r['polygon_iou'][-1]:.2f}_{r['category'].replace(' ', '-')}_{r['path'].stem}.jpg"
         save_case(out_dir / name, r["path"], r["truth"], r)
     result["worst"] = [
         {"image": r["image"], "category": r["category"], "polygon_iou": [round(v, 3) for v in r["polygon_iou"]]}
-        for r in worst
+        for r in worst_cases
     ]
 
     for row in result["by_click"]:
         print(
-            f"{row['clicks']} click(s): mask IoU {row['mask_iou_mean']:.3f}, "
+            f"{key}: {row['clicks']} click(s): mask IoU {row['mask_iou_mean']:.3f}, "
             f"polygon IoU {row['polygon_iou_mean']:.3f}, {row['vertices_mean']} vertices"
         )
-    print(f"box prompt: polygon IoU {result['box_prompt']['polygon_iou_mean']:.3f}")
+    print(f"{key}: box prompt: polygon IoU {result['box_prompt']['polygon_iou_mean']:.3f}")
     print(json.dumps({k: result[k] for k in ("instances", "median_ms_per_click", "device")}))
-    save_json("sam_clicks.json", result)
+    save_json(f"sam_clicks_{key}.json", result)
+    return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("dataset", choices=[key for key, d in DATASETS.items() if d.masks])
+    parser.add_argument("--instances", type=int, default=300)
+    parser.add_argument("--clicks", type=int, default=3)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--worst", type=int, default=12, help="how many failure images to save")
+    args = parser.parse_args()
+    run(args.dataset, args.instances, args.clicks, args.seed, args.worst)
