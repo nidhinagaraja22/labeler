@@ -80,6 +80,36 @@ A manual-only project hides the AI tools, and the server refuses AI requests
 for it. For AI suggestions the page reports how many were kept as suggested,
 corrected (moved, reshaped or given another class), or deleted.
 
+### Result
+
+One annotator labelled the same six images twice, once in each mode,
+alternating which mode went first and visiting each image only once
+(`eval/results/effort.json`, figure `effort.png`). The images were drawn from
+six domains: documents and traffic with boxes, pills, thermal and bottles with
+polygons.
+
+| | Manual | Assisted | Saved |
+|---|---|---|---|
+| Seconds per image | 63.0 | 49.3 | 21.8% |
+| Seconds per object | 17.2 | 11.8 | 31.1% |
+| Clicks and keys per object | 11.0 | 5.2 | 53.1% |
+
+The average hides the interesting part. Assistance won where objects were many
+or their outlines complex (six bottle polygons: 202 s and 151 actions by hand
+against 101 s and 41 assisted) and lost where the pre-labels were wrong (a
+document page: 27 s by hand against 40 s, because the suggested boxes had to
+be deleted first).
+
+The suggestion counters say the same thing from the other side: of the
+detector's boxes, 51 were kept, 19 corrected and **89 deleted**, while of the
+segmenter's polygons 43 were corrected and only 1 deleted. Click-to-segment
+earns its place; detector pre-labels are worth it only where the model knows
+the classes.
+
+Caveats: one annotator, six image pairs, and the object counts differ slightly
+between the two runs (22 against 25), so the per-object figures are indicative
+rather than statistically significant.
+
 ## Evaluation
 
 The scripts in `eval/` reproduce the model-quality numbers in the report. They
@@ -105,7 +135,6 @@ unrelated domains rather than one dataset (`eval/datasets.py`):
 |---|---|---|
 | Data | `python eval/get_data.py coco --images 500`, then `python eval/get_data.py wildlife brain-tumor signature package-seg crack-seg` | (downloads into `eval/data/`) |
 | Every domain, no training | `python eval/domains.py` | `domains.json`, plus `detector_<dataset>_<stock/yoloe>.json` and `sam_clicks_<dataset>.json` |
-| Fine-tuning curve | `python eval/finetune.py brain-tumor --sizes 25 100 400 800 --epochs 50`, and `python eval/finetune.py wildlife --sizes 25 50 100 200 400 --epochs 50` | `finetune_<dataset>.json`, `backend/weights/<dataset>.pt` |
 | Figures | `python eval/plot.py` | `*.png` |
 
 `detector.py` and `sam_clicks.py` also run on their own for a single
@@ -115,8 +144,10 @@ check of the whole pipeline.
 Each scoring run saves its worst cases as pictures in `eval/results/failures/`.
 They show dataset images, so they stay out of the repository.
 
-Fine-tuning needs a GPU to finish in reasonable time. `eval/colab.ipynb` runs
-everything above on Google Colab and downloads the results.
+Nothing is trained: every model is scored exactly as downloaded, which is
+what a new project in the app gets. The whole evaluation runs on a laptop;
+`eval/colab.ipynb` runs it on a Google Colab GPU instead and downloads the
+results.
 
 What is measured:
 
@@ -134,28 +165,58 @@ What is measured:
   simulated clicks, and for a box drawn around the object, measured on the
   simplified polygon the app stores. On every domain with polygon labels; the
   segmenter ignores class names entirely.
-- **Fine-tuning.** The fixed-class detector trained on growing numbers of
-  labelled images from a domain it doesn't know (brain-tumour scans, and
-  wildlife), scored on the same held-out images each time. Brain-tumour has
-  no separate test split, so its official val split is scored and a tenth of
-  the training images is held out for choosing the best epoch instead.
 
-Result already in `eval/results/` (wildlife test split, 227 images, AP at IoU 0.5):
+### Results
 
-| Detector | buffalo | elephant | rhino | zebra | mAP50 | corrections per object (simulated) |
-|---|---|---|---|---|---|---|
-| YOLO11n, COCO classes | 0.00 | 0.78 | 0.00 | 0.98 | 0.44 | 0.72 |
-| YOLOE, class names only | 0.42 | 0.60 | 0.11 | 0.96 | 0.52 | 0.70 |
+Measured on an M1 MacBook (`eval/results/domains.json`, figures
+`domains_*.png`). Detection is mAP at IoU 0.5 over the whole scored split.
+"Corrections" are simulated actions per object with YOLOE's pre-labels at
+the default threshold 0.25, where labelling by hand costs 1.00. The segmenter
+columns are the mean IoU of the stored polygon.
 
-The open-vocabulary detector finds classes the fixed one cannot, without any
-training, but is weaker than a trained model on the classes that model knows,
-and rhino stays poor. Both at confidence 0.25, which gave the fewest
-corrections for both detectors among 0.10 to 0.40.
+| Domain | Images / objects | YOLO11n | YOLOE, names only | Corrections | Segmenter: 1 click | 3 clicks | box |
+|---|---|---|---|---|---|---|---|
+| Street, everyday (COCO) | 500 / 3787 | 0.57 | 0.56 | 0.97 | 0.56 | 0.75 | 0.78 |
+| Animals | 227 / 375 | 0.44 | 0.52 | 0.70 | – | – | – |
+| Medical MRI | 121 / 123 | 0.00 | 0.28 | 1.01 | – | – | – |
+| Documents | 35 / 35 | 0.00 | 0.38 | 0.89 | – | – | – |
+| Packages | 89 / 325 | 0.00 | 0.17 | 1.00 | 0.82 | 0.92 | 0.92 |
+| Cracks | 112 / 148 | 0.00 | 0.05 | 1.00 | 0.15 | 0.34 | 0.33 |
 
-To use a fine-tuned detector in the app, keep its `.pt` file (for example
-`wildlife.pt` or `brain-tumor.pt`) in `backend/weights/` and choose it under
-"Detector" on the project page. The project's labels must be named like the
-model's classes (buffalo, elephant, rhino, zebra; or tumor).
+The segmenter was scored on 500 sampled objects for COCO, and on every
+object of at least 32×32 pixels for packages (319) and cracks (104).
+
+What this shows:
+
+- **The fixed-class detector only helps inside COCO's 80 classes.** It scores
+  zero on every other domain except animals, where two of the four classes
+  (elephant, zebra) happen to be COCO classes.
+- **The open-vocabulary detector finds new classes from their names alone,
+  but it is not confident about them.** It ranks tumours, signatures and
+  packages above chance (mAP50 0.17 to 0.38), yet almost all of its scores
+  stay below 0.25. On those domains the default threshold leaves the image
+  nearly empty, so pre-labelling saves little or nothing (0.89 to 1.01
+  corrections per object). Only documents come out clearly below 1. On
+  cracks it is close to useless (0.05).
+- **On familiar classes a higher threshold is better.** On COCO and animals
+  the corrections fall from 0.97 and 0.70 at 0.25 to 0.78 and 0.65 at 0.5,
+  because fewer wrong boxes have to be deleted. The simulation counts a
+  deletion as costly as drawing a box, which is pessimistic, so the real
+  gap is probably smaller. The default stays 0.25 because on new classes
+  anything higher shows nothing at all.
+- **The segmenter carries over to new image types.** It needs no class
+  names: packages reach 0.82 from a single click and 0.92 from a box, better
+  than on COCO. Thin, branching cracks are its failure case (0.34 after three
+  clicks). Its mask covers either too little of a crack or too much around
+  it, and the app keeps only the largest piece of a mask.
+
+So the assistance that reliably transfers to any domain is click-to-segment.
+Detection pre-labels help on everyday classes, and on new classes they are a
+starting point that needs a lower threshold and checking.
+
+Any other YOLO weights file placed in `backend/weights/` also appears under
+"Detector" on the project page; the project's labels must then be named like
+that model's classes.
 
 ## Development
 
@@ -206,7 +267,7 @@ frontend/src/
   pages/            project list, project page, editor, effort stats
   components/Canvas.tsx   drawing and editing on a Konva canvas
   useWorkTimer.ts   effort logging
-eval/               evaluation and fine-tuning scripts
+eval/               evaluation scripts
 ```
 
 Settings are environment variables: `LABELER_DATA` (uploads and database,
@@ -228,7 +289,9 @@ vertices) in pixel coordinates of the stored image. Each one records its
 - Open-vocabulary pre-labelling only works for things with a recognisable
   everyday name. On a street photo it found `jacket` but not `pedestrian`,
   `tree` or `window`. Specialist classes (medical, industrial) will mostly
-  come back empty; there the segmenter and fine-tuning are the help.
+  come back empty or below the default threshold; there the segmenter is
+  the help, since it needs no class names. Nothing in the app learns from
+  the user's corrections.
 - New classes score low, so the useful confidence threshold depends on the
   labels. It starts at 0.25 and has to be lowered by hand.
 - A single click often selects only a part of an object. A second click or a
@@ -267,7 +330,7 @@ Models and data:
   https://universe.roboflow.com/university-bswxt/crack-bphdr. Both as
   packaged by Ultralytics (package-seg, crack-seg). No licence stated.
 
-All datasets are used for evaluation and fine-tuning experiments only. None of
+All datasets are used for evaluation only. None of
 their images are included in this repository.
 
 Libraries: FastAPI, SQLAlchemy, Pillow, OpenCV, PyTorch, Ultralytics,
@@ -280,3 +343,15 @@ and the evaluation scripts, so nothing is sent out while they run.
 
 No existing annotation tool was forked or wrapped. Konva is a general canvas
 drawing library; the annotation logic on top of it is this project's own.
+
+## Licence
+
+Released under the GNU Affero General Public License v3.0; the full text is in
+[LICENSE](LICENSE). The project depends on Ultralytics and ships its
+pretrained YOLO11n, YOLOE and MobileSAM checkpoints, all AGPL-3.0, so the same
+licence applies here.
+
+The evaluation datasets keep their own licences, listed with each dataset
+above and, for the mixed-domain set, in
+[docs/dataset_sources.md](docs/dataset_sources.md). No dataset images are
+redistributed in this repository.

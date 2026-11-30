@@ -59,67 +59,18 @@ def finish(fig, ax, title: str, name: str):
     print(f"wrote {path.relative_to(ROOT.parent)}")
 
 
-def line(ax, x, y, color, label, below=False):
+def line(ax, x, y, color, label, other=None, second=False):
+    """other: the values of a second line on the same axes, if there is one."""
     ax.plot(x, y, color=color, linewidth=2, marker="o", markersize=7,
             markeredgecolor=SURFACE, markeredgewidth=1.5, label=label)
     # value at the first and last point only; the axis covers the rest.
-    # The lower of two lines gets its numbers underneath so they don't collide.
+    # At each of those points the lower line gets its number underneath, so the
+    # two numbers don't collide even where the lines cross.
     for i in {0, len(x) - 1}:
+        below = other is not None and (y[i] < other[i] or (y[i] == other[i] and second))
         ax.annotate(f"{y[i]:.2f}", (x[i], y[i]), textcoords="offset points",
                     xytext=(0, -16 if below else 9), ha="center", color=INK, fontsize=9)
     ax.margins(x=0.08)
-
-
-def reference(ax, value, text):
-    """A dashed horizontal line with a note, for a value that isn't on the x axis."""
-    ax.axhline(value, color=MUTED, linewidth=1, linestyle=(0, (4, 3)))
-    ax.annotate(text, (0, value), textcoords="offset points", xytext=(0, 5), color=MUTED, fontsize=9)
-
-
-def finetune_curve(data, key):
-    runs = data["runs"]
-    sizes = [r["train_images"] for r in runs]
-    positions = range(len(sizes))  # evenly spaced: the sizes double, the axis shouldn't squash the small ones
-    ticks = ["stock" if n == 0 else str(n) for n in sizes]
-    zero_shot = load(f"detector_{key}_yoloe.json")  # the open-vocabulary detector, untrained
-
-    fig, ax = plt.subplots(figsize=(6.4, 4))
-    line(ax, positions, [r["mAP50"] for r in runs], BLUE, "mAP@0.5")
-    line(ax, positions, [r["mAP50-95"] for r in runs], ORANGE, "mAP@0.5:0.95", below=True)
-    if zero_shot:
-        reference(ax, zero_shot["mAP50"], f"open-vocabulary detector, no training: mAP@0.5 {zero_shot['mAP50']:.2f}")
-    ax.set_xticks(positions, ticks)
-    ax.set_xlabel("labelled training images")
-    ax.set_ylim(0, 1.05)
-    ax.legend(loc="lower right")
-    finish(fig, ax, f"Detector accuracy on held-out {key} images", f"finetune_{key}_curve.png")
-
-    fig, ax = plt.subplots(figsize=(6.4, 4))
-    line(ax, positions, [r["prelabel"]["actions_per_object"] for r in runs], BLUE, "with pre-labels")
-    reference(ax, 1, "labelling by hand = 1 action per object")
-    ax.set_xticks(positions, ticks)
-    ax.set_xlabel("labelled training images")
-    ax.set_ylabel("corrections per object (simulated)")
-    ax.set_ylim(0, None)
-    finish(fig, ax, f"Estimated effort left after pre-labelling ({key})", f"finetune_{key}_effort.png")
-
-    # per class, before and after
-    first, last = runs[0], runs[-1]
-    classes = list(first["per_class_AP50"])
-    fig, ax = plt.subplots(figsize=(6.4, 4))
-    width = 0.34
-    for offset, run, color, label in (
-        (-width / 2 - 0.02, first, BLUE, "stock"),
-        (width / 2 + 0.02, last, ORANGE, f"fine-tuned on {last['train_images']} images"),
-    ):
-        values = [run["per_class_AP50"][c] for c in classes]
-        bars = ax.bar([i + offset for i in range(len(classes))], values, width, color=color, label=label)
-        ax.bar_label(bars, fmt="%.2f", padding=2, color=INK, fontsize=9)
-    ax.set_xticks(range(len(classes)), classes)
-    ax.set_ylabel("AP@0.5")
-    ax.set_ylim(0, 1.12)
-    ax.legend(loc="upper center", ncols=2, bbox_to_anchor=(0.5, -0.1))
-    finish(fig, ax, f"Per-class accuracy before and after fine-tuning ({key})", f"finetune_{key}_per_class.png")
 
 
 def grouped_bars(ax, groups, series, fmt="%.2f"):
@@ -131,7 +82,9 @@ def grouped_bars(ax, groups, series, fmt="%.2f"):
         vs = [v for v in values if v is not None]
         # a hair narrower than the slot leaves a thin gap between neighbouring bars
         bars = ax.bar(xs, vs, width * 0.92, color=color, label=label)
-        ax.bar_label(bars, fmt=fmt, padding=2, color=INK, fontsize=8)
+        # a backing in the page colour keeps a number readable where a reference line runs through it
+        ax.bar_label(bars, fmt=fmt, padding=2, color=INK, fontsize=8,
+                     bbox={"facecolor": SURFACE, "edgecolor": "none", "pad": 0.6})
     ax.set_xticks(range(len(groups)), groups)
 
 
@@ -179,9 +132,10 @@ def sam_clicks(data):
     rows = data["by_click"]
     clicks = [r["clicks"] for r in rows]
     fig, ax = plt.subplots(figsize=(6.4, 4))
-    line(ax, clicks, [r["polygon_iou_mean"] for r in rows], BLUE, "mean IoU of the stored polygon")
-    line(ax, clicks, [r["share_polygon_iou_over_0.75"] for r in rows], ORANGE,
-         "share of objects with IoU ≥ 0.75", below=True)
+    iou = [r["polygon_iou_mean"] for r in rows]
+    share = [r["share_polygon_iou_over_0.75"] for r in rows]
+    line(ax, clicks, iou, BLUE, "mean IoU of the stored polygon", other=share)
+    line(ax, clicks, share, ORANGE, "share of objects with IoU ≥ 0.75", other=iou, second=True)
     box = data.get("box_prompt")
     if box:
         ax.axhline(box["polygon_iou_mean"], color=MUTED, linewidth=1, linestyle=(0, (4, 3)))
@@ -220,8 +174,6 @@ def effort(data):
 
 
 if __name__ == "__main__":
-    for path in sorted(RESULTS.glob("finetune_*.json")):
-        finetune_curve(json.loads(path.read_text()), path.stem.removeprefix("finetune_"))
     for path in sorted(RESULTS.glob("sam_clicks_*.json")):
         sam_clicks(json.loads(path.read_text()))
     for name, draw in (("domains.json", domains), ("effort.json", effort)):

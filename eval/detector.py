@@ -2,7 +2,6 @@
 
     python eval/detector.py coco
     python eval/detector.py brain-tumor --weights backend/weights/yoloe-26s-seg.pt --tag yoloe
-    python eval/detector.py wildlife --weights backend/weights/wildlife.pt --tag finetuned
 
 Writes eval/results/detector_<dataset>_<tag>.json and a folder of failure images.
 """

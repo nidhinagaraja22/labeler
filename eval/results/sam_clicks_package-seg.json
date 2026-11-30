@@ -1,0 +1,221 @@
+{
+  "instances": 319,
+  "by_click": [
+    {
+      "clicks": 1,
+      "mask_iou_mean": 0.8245,
+      "polygon_iou_mean": 0.8229,
+      "polygon_iou_median": 0.9336,
+      "share_polygon_iou_over_0.75": 0.7524,
+      "share_polygon_iou_over_0.90": 0.6207,
+      "vertices_mean": 18.2
+    },
+    {
+      "clicks": 2,
+      "mask_iou_mean": 0.8745,
+      "polygon_iou_mean": 0.8723,
+      "polygon_iou_median": 0.936,
+      "share_polygon_iou_over_0.75": 0.8746,
+      "share_polygon_iou_over_0.90": 0.6708,
+      "vertices_mean": 19.8
+    },
+    {
+      "clicks": 3,
+      "mask_iou_mean": 0.919,
+      "polygon_iou_mean": 0.9178,
+      "polygon_iou_median": 0.9477,
+      "share_polygon_iou_over_0.75": 0.9561,
+      "share_polygon_iou_over_0.90": 0.7837,
+      "vertices_mean": 20.2
+    }
+  ],
+  "box_prompt": {
+    "polygon_iou_mean": 0.9241,
+    "share_polygon_iou_over_0.75": 0.9781
+  },
+  "medium": {
+    "instances": 223,
+    "by_click": [
+      {
+        "clicks": 1,
+        "mask_iou_mean": 0.8197,
+        "polygon_iou_mean": 0.8188,
+        "polygon_iou_median": 0.9219,
+        "share_polygon_iou_over_0.75": 0.7354,
+        "share_polygon_iou_over_0.90": 0.583,
+        "vertices_mean": 17.4
+      },
+      {
+        "clicks": 2,
+        "mask_iou_mean": 0.8533,
+        "polygon_iou_mean": 0.8506,
+        "polygon_iou_median": 0.9239,
+        "share_polygon_iou_over_0.75": 0.8565,
+        "share_polygon_iou_over_0.90": 0.6054,
+        "vertices_mean": 18.9
+      },
+      {
+        "clicks": 3,
+        "mask_iou_mean": 0.9137,
+        "polygon_iou_mean": 0.9126,
+        "polygon_iou_median": 0.939,
+        "share_polygon_iou_over_0.75": 0.9641,
+        "share_polygon_iou_over_0.90": 0.7534,
+        "vertices_mean": 18.7
+      }
+    ],
+    "box_prompt": {
+      "polygon_iou_mean": 0.9133,
+      "share_polygon_iou_over_0.75": 0.9731
+    }
+  },
+  "large": {
+    "instances": 96,
+    "by_click": [
+      {
+        "clicks": 1,
+        "mask_iou_mean": 0.8355,
+        "polygon_iou_mean": 0.8326,
+        "polygon_iou_median": 0.9613,
+        "share_polygon_iou_over_0.75": 0.7917,
+        "share_polygon_iou_over_0.90": 0.7083,
+        "vertices_mean": 20.2
+      },
+      {
+        "clicks": 2,
+        "mask_iou_mean": 0.9235,
+        "polygon_iou_mean": 0.9227,
+        "polygon_iou_median": 0.9665,
+        "share_polygon_iou_over_0.75": 0.9167,
+        "share_polygon_iou_over_0.90": 0.8229,
+        "vertices_mean": 21.9
+      },
+      {
+        "clicks": 3,
+        "mask_iou_mean": 0.9311,
+        "polygon_iou_mean": 0.93,
+        "polygon_iou_median": 0.9673,
+        "share_polygon_iou_over_0.75": 0.9375,
+        "share_polygon_iou_over_0.90": 0.8542,
+        "vertices_mean": 23.6
+      }
+    ],
+    "box_prompt": {
+      "polygon_iou_mean": 0.9492,
+      "share_polygon_iou_over_0.75": 0.9896
+    }
+  },
+  "median_ms_per_click": 47.7,
+  "device": "mps",
+  "dataset": "package-seg",
+  "worst": [
+    {
+      "image": "frame_237_jpg.rf.22359f76c097e43fa426d973b4c24548.jpg",
+      "category": "package",
+      "polygon_iou": [
+        0.391,
+        0.098,
+        0.14
+      ]
+    },
+    {
+      "image": "frame_49544_jpg.rf.79fd3b48e0e4df40b3e84ad86d75a50b.jpg",
+      "category": "package",
+      "polygon_iou": [
+        0.966,
+        0.97,
+        0.225
+      ]
+    },
+    {
+      "image": "frame_101_jpg.rf.0c4512958a9bf75af16a606f828e87b2.jpg",
+      "category": "package",
+      "polygon_iou": [
+        0.756,
+        0.873,
+        0.445
+      ]
+    },
+    {
+      "image": "frame_58188_jpg.rf.930da1227994f9470f0d7fc3fd95cb1b.jpg",
+      "category": "package",
+      "polygon_iou": [
+        0.939,
+        0.944,
+        0.48
+      ]
+    },
+    {
+      "image": "frame_29093_jpg.rf.0a6f6e28edbb5f64ed2555e6542f7b3e.jpg",
+      "category": "package",
+      "polygon_iou": [
+        0.945,
+        0.955,
+        0.492
+      ]
+    },
+    {
+      "image": "frame_3820_jpg.rf.42318f061566bc31a139edde10ff21c3.jpg",
+      "category": "package",
+      "polygon_iou": [
+        0.635,
+        0.936,
+        0.525
+      ]
+    },
+    {
+      "image": "frame_70_jpg.rf.b12bb48d19092af197e306f3716eb33f.jpg",
+      "category": "package",
+      "polygon_iou": [
+        0.701,
+        0.929,
+        0.585
+      ]
+    },
+    {
+      "image": "frame_4079_jpg.rf.dff42fae8f576c016847ba4024f6f89a.jpg",
+      "category": "package",
+      "polygon_iou": [
+        0.929,
+        0.948,
+        0.621
+      ]
+    },
+    {
+      "image": "7788_count_wugu_png_jpg.rf.2fb85ab3eff36504f20d08b00732eadd.jpg",
+      "category": "package",
+      "polygon_iou": [
+        0.464,
+        0.497,
+        0.66
+      ]
+    },
+    {
+      "image": "814_count_wugu_png_jpg.rf.3b3681baa1cd4b731255c841f1e704ce.jpg",
+      "category": "package",
+      "polygon_iou": [
+        0.315,
+        0.439,
+        0.676
+      ]
+    },
+    {
+      "image": "frame_102_jpg.rf.ec6742c31121e8acf21bc200b676b01a.jpg",
+      "category": "package",
+      "polygon_iou": [
+        0.725,
+        0.919,
+        0.717
+      ]
+    },
+    {
+      "image": "frame_29828_jpg.rf.7c9c963ba0fdd32bd781e773e2e7c3cf.jpg",
+      "category": "package",
+      "polygon_iou": [
+        0.946,
+        0.955,
+        0.737
+      ]
+    }
+  ]
+}

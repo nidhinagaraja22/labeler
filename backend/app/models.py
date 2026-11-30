@@ -26,7 +26,7 @@ class Project(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(120), unique=True)
-    # weights file used for pre-labelling; a fine-tuned model replaces the stock one here
+    # weights file used for pre-labelling, one of those in the weights folder
     detector: Mapped[str] = mapped_column(String(120), default="yolo11n.pt")
     # False turns the AI tools off for this project, which gives the
     # manual-only baseline that assisted labelling is compared against

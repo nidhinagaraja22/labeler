@@ -1,6 +1,6 @@
 """Score a detector against ground truth.
 
-Every model, stock or fine-tuned, goes through the same code here, so their
+Every detector, on every dataset, goes through the same code here, so their
 numbers can be compared directly. mAP comes from pycocotools, the reference
 implementation of the COCO metric.
 """

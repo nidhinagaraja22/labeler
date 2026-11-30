@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import Integer, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -18,10 +18,13 @@ PALETTE = [
 
 
 def _with_counts(db: Session, project: Project) -> ProjectOut:
+    # done is a boolean column, so its sum has to be cast: otherwise SQLAlchemy
+    # reads the total back as a boolean and every non-zero count becomes 1
     total, done = db.execute(
-        select(func.count(Image.id), func.coalesce(func.sum(Image.done), 0)).where(
-            Image.project_id == project.id
-        )
+        select(
+            func.count(Image.id),
+            func.coalesce(func.sum(func.cast(Image.done, Integer)), 0),
+        ).where(Image.project_id == project.id)
     ).one()
     out = ProjectOut.model_validate(project)
     out.image_count, out.done_count = total, int(done)

@@ -3,8 +3,8 @@
 Detectors propose boxes for a whole image. Two kinds are supported:
   YOLOE (open vocabulary)  looks for whatever the project's labels name, so it
                            works with classes it was never trained on
-  YOLO11n and fine-tuned   fixed classes (COCO's 80 for the stock model);
-  YOLO models              only labels named like those classes get boxes
+  YOLO11n and any other    fixed classes (COCO's 80 for YOLO11n);
+  YOLO weights             only labels named like those classes get boxes
 Segmenter: MobileSAM, turns clicks or a box into a mask of one object of any kind.
 
 Models are loaded on first use and kept in memory.

@@ -44,9 +44,10 @@ export type ExportFormat = 'coco' | 'yolo' | 'yolo-seg'
 // Open-vocabulary detectors (YOLOE) look for whatever the project's labels name.
 export const isOpenVocab = (detector: string) => detector.startsWith('yoloe')
 
-// Starting threshold for pre-labels. 0.25 gave the least correction work for
-// both kinds of detector on the wildlife test set (eval/results); lower values
-// add more wrong boxes than they find right ones.
+// Starting threshold for pre-labels, a compromise (eval/results/domains.json):
+// on everyday classes a higher one means fewer wrong boxes to delete, while on
+// unusual classes YOLOE scores so low that a higher one shows nothing at all.
+// The user moves it per image.
 export const DEFAULT_CONF = 0.25
 
 export function detectorName(file: string) {

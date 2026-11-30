@@ -1,0 +1,174 @@
+[
+  {
+    "dataset": "coco",
+    "domain": "street scenes and everyday objects",
+    "short": "Street, everyday\n(COCO)",
+    "classes": "80 COCO classes",
+    "images": 500,
+    "objects": 3787,
+    "stock": {
+      "mAP50": 0.5693,
+      "mAP50-95": 0.4098,
+      "actions_per_object": 0.779,
+      "best_conf": 0.5,
+      "actions_per_object_best_conf": 0.732
+    },
+    "yoloe": {
+      "mAP50": 0.5565,
+      "mAP50-95": 0.3952,
+      "actions_per_object": 0.969,
+      "best_conf": 0.5,
+      "actions_per_object_best_conf": 0.782
+    },
+    "sam": {
+      "objects": 500,
+      "polygon_iou_by_click": [
+        0.5558,
+        0.664,
+        0.7453
+      ],
+      "box_polygon_iou": 0.779
+    }
+  },
+  {
+    "dataset": "wildlife",
+    "domain": "animals",
+    "short": "Animals",
+    "classes": [
+      "buffalo",
+      "elephant",
+      "rhino",
+      "zebra"
+    ],
+    "images": 227,
+    "objects": 375,
+    "stock": {
+      "mAP50": 0.4382,
+      "mAP50-95": 0.3669,
+      "actions_per_object": 0.72,
+      "best_conf": 0.5,
+      "actions_per_object_best_conf": 0.592
+    },
+    "yoloe": {
+      "mAP50": 0.5215,
+      "mAP50-95": 0.4203,
+      "actions_per_object": 0.699,
+      "best_conf": 0.5,
+      "actions_per_object_best_conf": 0.648
+    }
+  },
+  {
+    "dataset": "brain-tumor",
+    "domain": "medical scans (MRI)",
+    "short": "Medical MRI",
+    "classes": [
+      "tumor"
+    ],
+    "images": 121,
+    "objects": 123,
+    "stock": {
+      "mAP50": 0.0,
+      "mAP50-95": 0.0,
+      "actions_per_object": 1.0,
+      "best_conf": 0.05,
+      "actions_per_object_best_conf": 1.0
+    },
+    "yoloe": {
+      "mAP50": 0.2836,
+      "mAP50-95": 0.1751,
+      "actions_per_object": 1.008,
+      "best_conf": 0.1,
+      "actions_per_object_best_conf": 0.976
+    }
+  },
+  {
+    "dataset": "signature",
+    "domain": "documents",
+    "short": "Documents",
+    "classes": [
+      "signature"
+    ],
+    "images": 35,
+    "objects": 35,
+    "stock": {
+      "mAP50": 0.0,
+      "mAP50-95": 0.0,
+      "actions_per_object": 1.0,
+      "best_conf": 0.05,
+      "actions_per_object_best_conf": 1.0
+    },
+    "yoloe": {
+      "mAP50": 0.3785,
+      "mAP50-95": 0.2227,
+      "actions_per_object": 0.886,
+      "best_conf": 0.25,
+      "actions_per_object_best_conf": 0.886
+    }
+  },
+  {
+    "dataset": "package-seg",
+    "domain": "products and packaging",
+    "short": "Packages",
+    "classes": [
+      "package"
+    ],
+    "images": 89,
+    "objects": 325,
+    "stock": {
+      "mAP50": 0.0,
+      "mAP50-95": 0.0,
+      "actions_per_object": 1.0,
+      "best_conf": 0.05,
+      "actions_per_object_best_conf": 1.0
+    },
+    "yoloe": {
+      "mAP50": 0.1741,
+      "mAP50-95": 0.1493,
+      "actions_per_object": 1.0,
+      "best_conf": 0.05,
+      "actions_per_object_best_conf": 0.994
+    },
+    "sam": {
+      "objects": 319,
+      "polygon_iou_by_click": [
+        0.8229,
+        0.8723,
+        0.9178
+      ],
+      "box_polygon_iou": 0.9241
+    }
+  },
+  {
+    "dataset": "crack-seg",
+    "domain": "infrastructure inspection",
+    "short": "Cracks",
+    "classes": [
+      "crack"
+    ],
+    "images": 112,
+    "objects": 148,
+    "stock": {
+      "mAP50": 0.0,
+      "mAP50-95": 0.0,
+      "actions_per_object": 1.0,
+      "best_conf": 0.05,
+      "actions_per_object_best_conf": 1.0
+    },
+    "yoloe": {
+      "mAP50": 0.0504,
+      "mAP50-95": 0.016,
+      "actions_per_object": 1.0,
+      "best_conf": 0.15,
+      "actions_per_object_best_conf": 1.0
+    },
+    "sam": {
+      "objects": 104,
+      "polygon_iou_by_click": [
+        0.1485,
+        0.2813,
+        0.335
+      ],
+      "box_polygon_iou": 0.3287
+    }
+  }
+]

@@ -125,7 +125,7 @@ export default function ProjectPage({ projectId }: { projectId: number }) {
           {project.done_count} of {project.image_count} images done
         </span>
         {project.assist && detectors.length > 1 && (
-          <label className="row" title="Model used for pre-labelling. Fine-tuned weights placed in backend/weights show up here.">
+          <label className="row" title="Model used for pre-labelling. Other YOLO weights placed in backend/weights show up here.">
             Detector
             <select
               value={project.detector}

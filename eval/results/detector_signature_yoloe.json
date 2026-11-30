@@ -1,0 +1,93 @@
+{
+  "mAP50-95": 0.2227,
+  "mAP50": 0.3785,
+  "per_class_AP50": {
+    "signature": 0.3785
+  },
+  "prelabel": {
+    "conf": 0.25,
+    "objects": 35,
+    "accept": 4,
+    "adjust": 0,
+    "delete": 0,
+    "draw": 31,
+    "actions_per_object": 0.886
+  },
+  "prelabel_sweep": [
+    {
+      "conf": 0.05,
+      "objects": 35,
+      "accept": 9,
+      "adjust": 10,
+      "delete": 38,
+      "draw": 16,
+      "actions_per_object": 1.829
+    },
+    {
+      "conf": 0.1,
+      "objects": 35,
+      "accept": 7,
+      "adjust": 2,
+      "delete": 30,
+      "draw": 26,
+      "actions_per_object": 1.657
+    },
+    {
+      "conf": 0.15,
+      "objects": 35,
+      "accept": 6,
+      "adjust": 0,
+      "delete": 22,
+      "draw": 29,
+      "actions_per_object": 1.457
+    },
+    {
+      "conf": 0.2,
+      "objects": 35,
+      "accept": 4,
+      "adjust": 0,
+      "delete": 10,
+      "draw": 31,
+      "actions_per_object": 1.171
+    },
+    {
+      "conf": 0.25,
+      "objects": 35,
+      "accept": 4,
+      "adjust": 0,
+      "delete": 0,
+      "draw": 31,
+      "actions_per_object": 0.886
+    },
+    {
+      "conf": 0.3,
+      "objects": 35,
+      "accept": 3,
+      "adjust": 0,
+      "delete": 0,
+      "draw": 32,
+      "actions_per_object": 0.914
+    },
+    {
+      "conf": 0.4,
+      "objects": 35,
+      "accept": 0,
+      "adjust": 0,
+      "delete": 0,
+      "draw": 35,
+      "actions_per_object": 1.0
+    },
+    {
+      "conf": 0.5,
+      "objects": 35,
+      "accept": 0,
+      "adjust": 0,
+      "delete": 0,
+      "draw": 35,
+      "actions_per_object": 1.0
+    }
+  ],
+  "images": 35,
+  "dataset": "signature",
+  "weights": "yoloe-26s-seg.pt"
+}

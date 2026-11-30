@@ -65,6 +65,14 @@ def test_deleting_a_project_removes_rows_and_files(client, project):
 
 
 def test_project_counts_done_images(client, project):
-    client.patch("/api/images/1", json={"done": True})
+    # three images, two of them done: one done image would also pass if the
+    # count were a boolean rather than a sum
+    files = [("files", (f"{name}.png", png(), "image/png")) for name in ("b", "c")]
+    client.post(f"/api/projects/{project['id']}/images", files=files)
+    for image_id in (1, 2):
+        client.patch(f"/api/images/{image_id}", json={"done": True})
+
     body = client.get(f"/api/projects/{project['id']}").json()
-    assert (body["image_count"], body["done_count"]) == (1, 1)
+    assert (body["image_count"], body["done_count"]) == (3, 2)
+    listed = next(p for p in client.get("/api/projects").json() if p["id"] == project["id"])
+    assert (listed["image_count"], listed["done_count"]) == (3, 2)

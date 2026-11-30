@@ -16,6 +16,81 @@
     "draw": 148,
     "actions_per_object": 0.72
   },
+  "prelabel_sweep": [
+    {
+      "conf": 0.05,
+      "objects": 375,
+      "accept": 215,
+      "adjust": 17,
+      "delete": 187,
+      "draw": 143,
+      "actions_per_object": 0.925
+    },
+    {
+      "conf": 0.1,
+      "objects": 375,
+      "accept": 214,
+      "adjust": 15,
+      "delete": 144,
+      "draw": 146,
+      "actions_per_object": 0.813
+    },
+    {
+      "conf": 0.15,
+      "objects": 375,
+      "accept": 213,
+      "adjust": 15,
+      "delete": 125,
+      "draw": 147,
+      "actions_per_object": 0.765
+    },
+    {
+      "conf": 0.2,
+      "objects": 375,
+      "accept": 213,
+      "adjust": 15,
+      "delete": 110,
+      "draw": 147,
+      "actions_per_object": 0.725
+    },
+    {
+      "conf": 0.25,
+      "objects": 375,
+      "accept": 212,
+      "adjust": 15,
+      "delete": 107,
+      "draw": 148,
+      "actions_per_object": 0.72
+    },
+    {
+      "conf": 0.3,
+      "objects": 375,
+      "accept": 212,
+      "adjust": 14,
+      "delete": 93,
+      "draw": 149,
+      "actions_per_object": 0.683
+    },
+    {
+      "conf": 0.4,
+      "objects": 375,
+      "accept": 212,
+      "adjust": 12,
+      "delete": 72,
+      "draw": 151,
+      "actions_per_object": 0.627
+    },
+    {
+      "conf": 0.5,
+      "objects": 375,
+      "accept": 209,
+      "adjust": 12,
+      "delete": 56,
+      "draw": 154,
+      "actions_per_object": 0.592
+    }
+  ],
   "images": 227,
+  "dataset": "wildlife",
   "weights": "yolo11n.pt"
 }

@@ -1,0 +1,93 @@
+{
+  "mAP50-95": 0.0,
+  "mAP50": 0.0,
+  "per_class_AP50": {
+    "signature": 0.0
+  },
+  "prelabel": {
+    "conf": 0.25,
+    "objects": 35,
+    "accept": 0,
+    "adjust": 0,
+    "delete": 0,
+    "draw": 35,
+    "actions_per_object": 1.0
+  },
+  "prelabel_sweep": [
+    {
+      "conf": 0.05,
+      "objects": 35,
+      "accept": 0,
+      "adjust": 0,
+      "delete": 0,
+      "draw": 35,
+      "actions_per_object": 1.0
+    },
+    {
+      "conf": 0.1,
+      "objects": 35,
+      "accept": 0,
+      "adjust": 0,
+      "delete": 0,
+      "draw": 35,
+      "actions_per_object": 1.0
+    },
+    {
+      "conf": 0.15,
+      "objects": 35,
+      "accept": 0,
+      "adjust": 0,
+      "delete": 0,
+      "draw": 35,
+      "actions_per_object": 1.0
+    },
+    {
+      "conf": 0.2,
+      "objects": 35,
+      "accept": 0,
+      "adjust": 0,
+      "delete": 0,
+      "draw": 35,
+      "actions_per_object": 1.0
+    },
+    {
+      "conf": 0.25,
+      "objects": 35,
+      "accept": 0,
+      "adjust": 0,
+      "delete": 0,
+      "draw": 35,
+      "actions_per_object": 1.0
+    },
+    {
+      "conf": 0.3,
+      "objects": 35,
+      "accept": 0,
+      "adjust": 0,
+      "delete": 0,
+      "draw": 35,
+      "actions_per_object": 1.0
+    },
+    {
+      "conf": 0.4,
+      "objects": 35,
+      "accept": 0,
+      "adjust": 0,
+      "delete": 0,
+      "draw": 35,
+      "actions_per_object": 1.0
+    },
+    {
+      "conf": 0.5,
+      "objects": 35,
+      "accept": 0,
+      "adjust": 0,
+      "delete": 0,
+      "draw": 35,
+      "actions_per_object": 1.0
+    }
+  ],
+  "images": 35,
+  "dataset": "signature",
+  "weights": "yolo11n.pt"
+}

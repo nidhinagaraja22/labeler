@@ -1,0 +1,221 @@
+{
+  "instances": 500,
+  "by_click": [
+    {
+      "clicks": 1,
+      "mask_iou_mean": 0.5597,
+      "polygon_iou_mean": 0.5558,
+      "polygon_iou_median": 0.5952,
+      "share_polygon_iou_over_0.75": 0.38,
+      "share_polygon_iou_over_0.90": 0.17,
+      "vertices_mean": 24.8
+    },
+    {
+      "clicks": 2,
+      "mask_iou_mean": 0.6712,
+      "polygon_iou_mean": 0.664,
+      "polygon_iou_median": 0.7361,
+      "share_polygon_iou_over_0.75": 0.472,
+      "share_polygon_iou_over_0.90": 0.188,
+      "vertices_mean": 30.5
+    },
+    {
+      "clicks": 3,
+      "mask_iou_mean": 0.7529,
+      "polygon_iou_mean": 0.7453,
+      "polygon_iou_median": 0.822,
+      "share_polygon_iou_over_0.75": 0.636,
+      "share_polygon_iou_over_0.90": 0.256,
+      "vertices_mean": 32.9
+    }
+  ],
+  "box_prompt": {
+    "polygon_iou_mean": 0.779,
+    "share_polygon_iou_over_0.75": 0.702
+  },
+  "medium": {
+    "instances": 298,
+    "by_click": [
+      {
+        "clicks": 1,
+        "mask_iou_mean": 0.5443,
+        "polygon_iou_mean": 0.541,
+        "polygon_iou_median": 0.5878,
+        "share_polygon_iou_over_0.75": 0.349,
+        "share_polygon_iou_over_0.90": 0.1107,
+        "vertices_mean": 21.5
+      },
+      {
+        "clicks": 2,
+        "mask_iou_mean": 0.6653,
+        "polygon_iou_mean": 0.6597,
+        "polygon_iou_median": 0.7263,
+        "share_polygon_iou_over_0.75": 0.4597,
+        "share_polygon_iou_over_0.90": 0.1644,
+        "vertices_mean": 25.5
+      },
+      {
+        "clicks": 3,
+        "mask_iou_mean": 0.7306,
+        "polygon_iou_mean": 0.7215,
+        "polygon_iou_median": 0.7908,
+        "share_polygon_iou_over_0.75": 0.5906,
+        "share_polygon_iou_over_0.90": 0.1812,
+        "vertices_mean": 28.5
+      }
+    ],
+    "box_prompt": {
+      "polygon_iou_mean": 0.7624,
+      "share_polygon_iou_over_0.75": 0.6644
+    }
+  },
+  "large": {
+    "instances": 202,
+    "by_click": [
+      {
+        "clicks": 1,
+        "mask_iou_mean": 0.5825,
+        "polygon_iou_mean": 0.5777,
+        "polygon_iou_median": 0.638,
+        "share_polygon_iou_over_0.75": 0.4257,
+        "share_polygon_iou_over_0.90": 0.2574,
+        "vertices_mean": 29.8
+      },
+      {
+        "clicks": 2,
+        "mask_iou_mean": 0.6799,
+        "polygon_iou_mean": 0.6703,
+        "polygon_iou_median": 0.7383,
+        "share_polygon_iou_over_0.75": 0.4901,
+        "share_polygon_iou_over_0.90": 0.2228,
+        "vertices_mean": 37.9
+      },
+      {
+        "clicks": 3,
+        "mask_iou_mean": 0.7857,
+        "polygon_iou_mean": 0.7802,
+        "polygon_iou_median": 0.8544,
+        "share_polygon_iou_over_0.75": 0.703,
+        "share_polygon_iou_over_0.90": 0.3663,
+        "vertices_mean": 39.4
+      }
+    ],
+    "box_prompt": {
+      "polygon_iou_mean": 0.8035,
+      "share_polygon_iou_over_0.75": 0.7574
+    }
+  },
+  "median_ms_per_click": 49.9,
+  "device": "mps",
+  "dataset": "coco",
+  "worst": [
+    {
+      "image": "000000311180.jpg",
+      "category": "scissors",
+      "polygon_iou": [
+        0.006,
+        0.006,
+        0.005
+      ]
+    },
+    {
+      "image": "000000342128.jpg",
+      "category": "chair",
+      "polygon_iou": [
+        0.002,
+        0.899,
+        0.011
+      ]
+    },
+    {
+      "image": "000000171788.jpg",
+      "category": "tennis racket",
+      "polygon_iou": [
+        0.0,
+        0.832,
+        0.038
+      ]
+    },
+    {
+      "image": "000000248980.jpg",
+      "category": "broccoli",
+      "polygon_iou": [
+        0.355,
+        0.646,
+        0.089
+      ]
+    },
+    {
+      "image": "000000303499.jpg",
+      "category": "horse",
+      "polygon_iou": [
+        0.639,
+        0.783,
+        0.094
+      ]
+    },
+    {
+      "image": "000000165351.jpg",
+      "category": "dining table",
+      "polygon_iou": [
+        0.691,
+        0.13,
+        0.132
+      ]
+    },
+    {
+      "image": "000000397133.jpg",
+      "category": "oven",
+      "polygon_iou": [
+        0.014,
+        0.08,
+        0.155
+      ]
+    },
+    {
+      "image": "000000216516.jpg",
+      "category": "skis",
+      "polygon_iou": [
+        0.042,
+        0.143,
+        0.16
+      ]
+    },
+    {
+      "image": "000000275198.jpg",
+      "category": "dining table",
+      "polygon_iou": [
+        0.008,
+        0.083,
+        0.166
+      ]
+    },
+    {
+      "image": "000000509656.jpg",
+      "category": "zebra",
+      "polygon_iou": [
+        0.039,
+        0.584,
+        0.167
+      ]
+    },
+    {
+      "image": "000000177714.jpg",
+      "category": "carrot",
+      "polygon_iou": [
+        0.714,
+        0.815,
+        0.169
+      ]
+    },
+    {
+      "image": "000000286908.jpg",
+      "category": "bowl",
+      "polygon_iou": [
+        0.929,
+        0.939,
+        0.17
+      ]
+    }
+  ]
+}

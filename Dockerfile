@@ -23,8 +23,8 @@ COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Weights are part of the image, so the app works offline once built. Any
-# already in backend/weights (a fine-tuned detector, say) are copied in, and
-# the two pretrained ones are downloaded if missing.
+# already in backend/weights are copied in, and the pretrained ones are
+# downloaded if missing.
 ENV LABELER_WEIGHTS=/app/weights
 COPY backend/weights/ weights/
 COPY backend/get_weights.py .

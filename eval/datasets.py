@@ -24,7 +24,7 @@ class Dataset:
     domain: str
     short: str  # axis label in the figures
     folder: str  # under eval/data/; also the dataset's name in Ultralytics
-    test: str  # the split that is scored and never trained on
+    test: str  # the split that is scored
     masks: bool  # labels are polygons, so the segmenter can be scored as well
 
 

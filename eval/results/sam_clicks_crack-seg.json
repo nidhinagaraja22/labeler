@@ -1,0 +1,221 @@
+{
+  "instances": 104,
+  "by_click": [
+    {
+      "clicks": 1,
+      "mask_iou_mean": 0.154,
+      "polygon_iou_mean": 0.1485,
+      "polygon_iou_median": 0.023,
+      "share_polygon_iou_over_0.75": 0.0673,
+      "share_polygon_iou_over_0.90": 0.0,
+      "vertices_mean": 13.4
+    },
+    {
+      "clicks": 2,
+      "mask_iou_mean": 0.3006,
+      "polygon_iou_mean": 0.2813,
+      "polygon_iou_median": 0.1809,
+      "share_polygon_iou_over_0.75": 0.0481,
+      "share_polygon_iou_over_0.90": 0.0,
+      "vertices_mean": 34.9
+    },
+    {
+      "clicks": 3,
+      "mask_iou_mean": 0.3507,
+      "polygon_iou_mean": 0.335,
+      "polygon_iou_median": 0.2703,
+      "share_polygon_iou_over_0.75": 0.0769,
+      "share_polygon_iou_over_0.90": 0.0,
+      "vertices_mean": 43.0
+    }
+  ],
+  "box_prompt": {
+    "polygon_iou_mean": 0.3287,
+    "share_polygon_iou_over_0.75": 0.0962
+  },
+  "medium": {
+    "instances": 103,
+    "by_click": [
+      {
+        "clicks": 1,
+        "mask_iou_mean": 0.1547,
+        "polygon_iou_mean": 0.1491,
+        "polygon_iou_median": 0.022,
+        "share_polygon_iou_over_0.75": 0.068,
+        "share_polygon_iou_over_0.90": 0.0,
+        "vertices_mean": 13.3
+      },
+      {
+        "clicks": 2,
+        "mask_iou_mean": 0.3025,
+        "polygon_iou_mean": 0.2831,
+        "polygon_iou_median": 0.1854,
+        "share_polygon_iou_over_0.75": 0.0485,
+        "share_polygon_iou_over_0.90": 0.0,
+        "vertices_mean": 34.8
+      },
+      {
+        "clicks": 3,
+        "mask_iou_mean": 0.3524,
+        "polygon_iou_mean": 0.3366,
+        "polygon_iou_median": 0.2705,
+        "share_polygon_iou_over_0.75": 0.0777,
+        "share_polygon_iou_over_0.90": 0.0,
+        "vertices_mean": 42.8
+      }
+    ],
+    "box_prompt": {
+      "polygon_iou_mean": 0.3309,
+      "share_polygon_iou_over_0.75": 0.0971
+    }
+  },
+  "large": {
+    "instances": 1,
+    "by_click": [
+      {
+        "clicks": 1,
+        "mask_iou_mean": 0.0842,
+        "polygon_iou_mean": 0.0868,
+        "polygon_iou_median": 0.0868,
+        "share_polygon_iou_over_0.75": 0.0,
+        "share_polygon_iou_over_0.90": 0.0,
+        "vertices_mean": 20.0
+      },
+      {
+        "clicks": 2,
+        "mask_iou_mean": 0.1017,
+        "polygon_iou_mean": 0.102,
+        "polygon_iou_median": 0.102,
+        "share_polygon_iou_over_0.75": 0.0,
+        "share_polygon_iou_over_0.90": 0.0,
+        "vertices_mean": 45.0
+      },
+      {
+        "clicks": 3,
+        "mask_iou_mean": 0.1703,
+        "polygon_iou_mean": 0.1687,
+        "polygon_iou_median": 0.1687,
+        "share_polygon_iou_over_0.75": 0.0,
+        "share_polygon_iou_over_0.90": 0.0,
+        "vertices_mean": 63.0
+      }
+    ],
+    "box_prompt": {
+      "polygon_iou_mean": 0.1093,
+      "share_polygon_iou_over_0.75": 0.0
+    }
+  },
+  "median_ms_per_click": 60.4,
+  "device": "mps",
+  "dataset": "crack-seg",
+  "worst": [
+    {
+      "image": "2416.rf.0daa5b77c15dedd67a5b013075476db8.jpg",
+      "category": "crack",
+      "polygon_iou": [
+        0.007,
+        0.01,
+        0.002
+      ]
+    },
+    {
+      "image": "2363.rf.66dcd237b513dd108c4b8e9ffec97d8d.jpg",
+      "category": "crack",
+      "polygon_iou": [
+        0.01,
+        0.009,
+        0.006
+      ]
+    },
+    {
+      "image": "3259.rf.a92a5f313a7c48a2a4e7973db4fb19e2.jpg",
+      "category": "crack",
+      "polygon_iou": [
+        0.006,
+        0.014,
+        0.009
+      ]
+    },
+    {
+      "image": "1998.rf.c310ef9093282f4e2e72be168ab5f879.jpg",
+      "category": "crack",
+      "polygon_iou": [
+        0.01,
+        0.167,
+        0.012
+      ]
+    },
+    {
+      "image": "1804.rf.7e39a73f7b0d1c4bdf8094006e0cf495.jpg",
+      "category": "crack",
+      "polygon_iou": [
+        0.009,
+        0.009,
+        0.013
+      ]
+    },
+    {
+      "image": "3159.rf.8e32d9347a6cc6090b8810e9ecf6db13.jpg",
+      "category": "crack",
+      "polygon_iou": [
+        0.008,
+        0.009,
+        0.023
+      ]
+    },
+    {
+      "image": "2339.rf.998318533e4ed9c7bcb7d32a307f3ef5.jpg",
+      "category": "crack",
+      "polygon_iou": [
+        0.018,
+        0.008,
+        0.024
+      ]
+    },
+    {
+      "image": "3836.rf.5593476e218d3458202eb55d88f70676.jpg",
+      "category": "crack",
+      "polygon_iou": [
+        0.012,
+        0.041,
+        0.025
+      ]
+    },
+    {
+      "image": "3848.rf.eebe99038cd40502695607594e000258.jpg",
+      "category": "crack",
+      "polygon_iou": [
+        0.099,
+        0.24,
+        0.025
+      ]
+    },
+    {
+      "image": "3852.rf.449ecbe5cec6616321519ad9291ee6ea.jpg",
+      "category": "crack",
+      "polygon_iou": [
+        0.009,
+        0.264,
+        0.025
+      ]
+    },
+    {
+      "image": "1794.rf.7a03ca09d05e9e2941f768bc8570cb54.jpg",
+      "category": "crack",
+      "polygon_iou": [
+        0.025,
+        0.042,
+        0.026
+      ]
+    },
+    {
+      "image": "3841.rf.10b7cdb473d0d68639078e98f220754a.jpg",
+      "category": "crack",
+      "polygon_iou": [
+        0.021,
+        0.046,
+        0.027
+      ]
+    }
+  ]
+}
