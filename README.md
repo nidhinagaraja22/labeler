@@ -15,6 +15,9 @@ the image domain is built in. Two kinds of model do part of the work:
 Annotations export as COCO or YOLO together with the images. The app also logs
 how long labelling takes, so manual and assisted work can be compared.
 
+[dataset/](dataset/) holds a dataset made with the app and exported from it:
+27 images from six domains, 107 annotations, 15 classes, in COCO format.
+
 ## Run it
 
 With Docker:
@@ -90,24 +93,24 @@ polygons.
 
 | | Manual | Assisted | Saved |
 |---|---|---|---|
-| Seconds per image | 63.0 | 49.3 | 21.8% |
-| Seconds per object | 17.2 | 11.8 | 31.1% |
-| Clicks and keys per object | 11.0 | 5.2 | 53.1% |
+| Seconds per image | 62.7 | 48.9 | 22.0% |
+| Seconds per object | 17.1 | 14.0 | 18.3% |
+| Clicks and keys per object | 10.6 | 5.9 | 44.5% |
 
 The average hides the interesting part. Assistance won where objects were many
-or their outlines complex (six bottle polygons: 202 s and 151 actions by hand
-against 101 s and 41 assisted) and lost where the pre-labels were wrong (a
+or their outlines complex (six bottle polygons: 202 s and 149 actions by hand
+against 100 s and 40 assisted) and lost where the pre-labels were wrong (a
 document page: 27 s by hand against 40 s, because the suggested boxes had to
 be deleted first).
 
 The suggestion counters say the same thing from the other side: of the
-detector's boxes, 51 were kept, 19 corrected and **89 deleted**, while of the
-segmenter's polygons 43 were corrected and only 1 deleted. Click-to-segment
+detector's boxes, 33 were kept, 12 corrected and **92 deleted**, while of the
+segmenter's polygons 43 were corrected and 4 deleted. Click-to-segment
 earns its place; detector pre-labels are worth it only where the model knows
 the classes.
 
 Caveats: one annotator, six image pairs, and the object counts differ slightly
-between the two runs (22 against 25), so the per-object figures are indicative
+between the two runs (22 against 21), so the per-object figures are indicative
 rather than statistically significant.
 
 ## Evaluation
@@ -330,8 +333,11 @@ Models and data:
   https://universe.roboflow.com/university-bswxt/crack-bphdr. Both as
   packaged by Ultralytics (package-seg, crack-seg). No licence stated.
 
-All datasets are used for evaluation only. None of
-their images are included in this repository.
+The six evaluation datasets above are used for measurement only and none of
+their images are included here. The mixed-domain images in
+[dataset/](dataset/) are a separate set, taken from the Roboflow 100
+benchmark under CC BY 4.0, which permits redistribution with credit; see
+[docs/dataset_sources.md](docs/dataset_sources.md).
 
 Libraries: FastAPI, SQLAlchemy, Pillow, OpenCV, PyTorch, Ultralytics,
 pycocotools and Matplotlib on the Python side; React, Konva and react-konva,
@@ -352,6 +358,8 @@ pretrained YOLO11n, YOLOE and MobileSAM checkpoints, all AGPL-3.0, so the same
 licence applies here.
 
 The evaluation datasets keep their own licences, listed with each dataset
-above and, for the mixed-domain set, in
-[docs/dataset_sources.md](docs/dataset_sources.md). No dataset images are
-redistributed in this repository.
+above, and their images are not redistributed here. The images in
+[dataset/](dataset/) are CC BY 4.0 and are redistributed under that licence
+with the credits required by it in
+[docs/dataset_sources.md](docs/dataset_sources.md); the annotations in that
+folder are this project's own work, under the AGPL-3.0 like the rest.
